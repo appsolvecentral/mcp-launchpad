@@ -46,8 +46,13 @@ const iconPath = getCategoryIconSvg(data.category, verdict.isQuarantined);
       <div class:list={['score-pill', verdict.scoreClass]} title={`Verdict Score: ${data.verdict_score}/100`}>
         {data.verdict_score}/100
       </div>
-      <div class="score-meter" aria-hidden="true">
-        <span class:list={['score-meter-fill', verdict.isQuarantined ? 'fill-danger' : verdict.tier === 'caution' ? 'fill-warn' : 'fill-ok']} style={`width: ${Math.max(4, data.verdict_score)}%`}></span>
+      <div class:list={['score-meter', { 'score-meter--danger': verdict.isQuarantined }]} aria-hidden="true">
+        {data.verdict_score > 0 && (
+          <span
+            class:list={['score-meter-fill', verdict.isQuarantined ? 'fill-danger' : verdict.tier === 'caution' ? 'fill-warn' : 'fill-ok']}
+            style={`width: ${data.verdict_score}%`}
+          ></span>
+        )}
       </div>
     </div>
     <div class="launch-actions">
@@ -108,8 +113,8 @@ const iconPath = getCategoryIconSvg(data.category, verdict.isQuarantined);
     height: 52px;
     flex-shrink: 0;
     border-radius: 12px;
-    background: #111827;
-    color: #10b981;
+    background: var(--accent-soft);
+    color: var(--accent-hover);
     border: 1px solid var(--accent-border);
     display: flex;
     align-items: center;
@@ -118,6 +123,10 @@ const iconPath = getCategoryIconSvg(data.category, verdict.isQuarantined);
     font-weight: 800;
     font-size: 1.05rem;
     letter-spacing: -0.02em;
+  }
+  :global([data-theme='dark']) .monogram {
+    background: #0f172a;
+    color: #10b981;
   }
   .launch-body {
     min-width: 0;
@@ -181,15 +190,24 @@ const iconPath = getCategoryIconSvg(data.category, verdict.isQuarantined);
   .score-stack {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    gap: 0.3rem;
+    align-items: stretch;
+    gap: 0.32rem;
+    min-width: 78px;
+  }
+  .score-stack .score-pill {
+    width: 100%;
+    text-align: center;
   }
   .score-meter {
-    width: 68px;
-    height: 4px;
+    width: 100%;
+    height: 5px;
     border-radius: 999px;
-    background: var(--bg-subtle);
+    background: var(--border-strong);
     overflow: hidden;
+  }
+  .score-meter--danger {
+    background: var(--danger-soft);
+    border: 1px solid var(--danger-border);
   }
   .score-meter-fill {
     display: block;

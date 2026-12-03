@@ -51,18 +51,37 @@ def map_category(raw: str) -> str:
     return "dev-workflows"
 
 
-def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
+def parse_frontmatter(text: str) -> tuple[dict[str, str], list[dict[str, str]], str]:
     match = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", text, re.DOTALL)
     if not match:
-        return {}, text
+        return {}, [], text
     raw_fm, body = match.group(1), match.group(2)
     data: dict[str, str] = {}
+    fm_faqs: list[dict[str, str]] = []
+    in_faqs = False
+    cur_q: str | None = None
+
     for line in raw_fm.splitlines():
+        if re.match(r"^faqs:\s*$", line):
+            in_faqs = True
+            continue
+        if in_faqs:
+            if line.startswith((" ", "\t", "-")):
+                q_m = re.match(r"^\s*-\s*question:\s*(.+)$", line)
+                a_m = re.match(r"^\s*answer:\s*(.+)$", line)
+                if q_m:
+                    cur_q = q_m.group(1).strip().strip('"').strip("'")
+                elif a_m and cur_q is not None:
+                    fm_faqs.append({"question": cur_q, "answer": a_m.group(1).strip().strip('"').strip("'")})
+                    cur_q = None
+                continue
+            in_faqs = False
+
         if ":" not in line or line.lstrip().startswith("-"):
             continue
         key, val = line.split(":", 1)
         data[key.strip()] = val.strip().strip('"').strip("'")
-    return data, body
+    return data, fm_faqs, body
 
 
 def parse_manifest(manifest_path: Path) -> dict[str, str]:
@@ -247,6 +266,28 @@ def build_tool_markdown(
     return "\n".join(lines)
 
 
+def process_compare_screenshots(source_dir: Path, fallback_slug: str, repo_root: Path) -> dict[str, str]:
+    verified_dir = source_dir / "verified_ui"
+    if not verified_dir.is_dir():
+        return {}
+    mapping: dict[str, str] = {}
+    for img_path in sorted(verified_dir.rglob("*.png")):
+        rel = img_path.relative_to(verified_dir)
+        target_slug = rel.parts[0] if len(rel.parts) > 1 else fallback_slug
+        out_dir = repo_root / "public" / "screenshots" / target_slug
+        out_dir.mkdir(parents=True, exist_ok=True)
+        if Image is not None:
+            dest = out_dir / f"{img_path.stem}.webp"
+            with Image.open(img_path) as im:
+                im.save(dest, "WEBP", quality=85, method=6)
+        else:
+            dest = out_dir / img_path.name
+            shutil.copy2(img_path, dest)
+        old_rel = f"verified_ui/{rel.as_posix()}"
+        mapping[old_rel] = f"/screenshots/{target_slug}/{dest.name}"
+    return mapping
+
+
 def build_compare_markdown(
     fm: dict[str, str],
     manifest: dict[str, str],
@@ -254,7 +295,11 @@ def build_compare_markdown(
     tool_b: str,
     body: str,
     faqs: list[dict[str, str]],
+    shot_map: dict[str, str] | None = None,
 ) -> str:
+    if shot_map:
+        for old_rel, new_url in shot_map.items():
+            body = body.replace(old_rel, new_url)
     title = fm.get("title") or f"{tool_a} vs {tool_b}: Benchmark Comparison"
     description = fm.get("description") or f"Head-to-head comparison between {tool_a} and {tool_b}."
     winner_summary = fm.get("winner_summary") or description
@@ -312,17 +357,22 @@ def main() -> int:
 
     manifest = parse_manifest(source_dir / "verified_ui_manifest.md")
     raw_text = draft_path.read_text(encoding="utf-8")
-    fm, raw_body = parse_frontmatter(raw_text)
-    faqs, cleaned_body = extract_faqs_and_clean_body(raw_body)
+    fm, fm_faqs, raw_body = parse_frontmatter(raw_text)
+    body_faqs, cleaned_body = extract_faqs_and_clean_body(raw_body)
+    faqs = fm_faqs if fm_faqs else body_faqs
 
     if is_compare:
         parts = dir_name[3:].split("_vs_", 1)
         tool_a, tool_b = parts[0], parts[1]
         slug = fm.get("slug") or f"{tool_a}-vs-{tool_b}"
+        shot_map = process_compare_screenshots(source_dir, slug, repo_root)
         out_path = repo_root / "src" / "content" / "compare" / f"{slug}.md"
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(build_compare_markdown(fm, manifest, tool_a, tool_b, cleaned_body, faqs), encoding="utf-8")
-        print(f"Ingested comparison -> {out_path} ({len(faqs)} FAQs)")
+        out_path.write_text(
+            build_compare_markdown(fm, manifest, tool_a, tool_b, cleaned_body, faqs, shot_map),
+            encoding="utf-8",
+        )
+        print(f"Ingested comparison -> {out_path} ({len(shot_map)} screenshots, {len(faqs)} FAQs)")
         return 0
 
     slug = fm.get("slug") or re.sub(r"^scripts_", "", dir_name)

@@ -1,82 +1,106 @@
 ---
-title: "mocasus/unprompted vs ScreenBench: Static Anti-Slop Linter vs Visual VLM QA"
-description: "7-axis technical benchmark comparing mocasus/unprompted (zero-dependency CLI/MCP linter) against ScreenBench (vision-language UI screenshot evaluator)."
+title: "mocasus/unprompted vs ScreenBench: Benchmarks & Verdict"
+description: "Windows 11 benchmark comparing mocasus/unprompted (0-dep linter, 5 MCP tools) vs ScreenBench (24 free mobile UI styles, visual workbench, 24 MCP tools)."
 tool_a_slug: "unprompted"
 tool_b_slug: "screenbench"
-winner_summary: "Choose mocasus/unprompted for sub-second offline CLI/MCP guardrails while writing code; choose ScreenBench when evaluating rendered browser screenshots with multimodal vision models."
+winner_summary: "Pick mocasus/unprompted for zero-dependency code linting, WCAG 2.2 contrast fixes, and CI gates; pick ScreenBench for multi-screen mobile prototyping with a live visual canvas."
 publish_date: 2026-12-03
 faqs:
-  - question: "Can I combine mocasus/unprompted and ScreenBench in the same workflow?"
-    answer: "Yes. Use unprompted during code generation and pre-commit hooks to catch source-level AI slop, then run ScreenBench on rendered Playwright screenshots in nightly CI."
-  - question: "Which tool works offline without a GPU or API key?"
-    answer: "mocasus/unprompted runs 100% locally on Node.js >= 20 with zero external dependencies, zero API keys, and zero GPU requirements. ScreenBench requires a vision-language model endpoint or local GPU."
-  - question: "Which tool gives exact file and line numbers for fixes?"
-    answer: "mocasus/unprompted scans TSX, HTML, and CSS files directly and returns exact [U-xx] file:line diagnostics plus deterministic --dry-run auto-fixes."
-  - question: "Does ScreenBench include an MCP server out of the box?"
-    answer: "ScreenBench is designed primarily as a Python evaluation harness for multimodal models, whereas mocasus/unprompted ships a built-in 5-tool Stdio MCP server."
+  - question: "Do either mocasus/unprompted or ScreenBench require a GPU or paid API key?"
+    answer: "No. Both run 100% locally on Node.js 20 or newer with zero GPU requirements. mocasus/unprompted uses zero external npm dependencies and works completely offline, while ScreenBench runs a local HTTP workbench and 24 free bundled UI systems offline with an optional Pro upgrade."
+  - question: "Which tool actually catches broken focus rings, 100vh bugs, and low contrast in code?"
+    answer: "mocasus/unprompted handles deterministic static source enforcement across React, Astro, and TSX files. Its 25-rule audit gate catches stripped focus rings (U-10), 100vh mobile viewport shells (U-24), and cliché copy, while its WCAG 2.2 contrast solver computes exact hue-preserving AA and AAA hex replacements."
+  - question: "How does ScreenBench differ from a standard static design linter?"
+    answer: "ScreenBench is a multi-screen visual workbench rather than a code linter. It pairs 24 free mobile UI style guides with a local browser canvas at port 4310 where you inspect 4-to-5-screen app flows side by side and click DOM elements to leave agent annotations."
+  - question: "Can developers combine mocasus/unprompted and ScreenBench in one project?"
+    answer: "Yes. Because both tools run over standard Stdio MCP in Antigravity, Claude Code, Cursor, and OpenAI Codex, you can prototype multi-screen layouts inside ScreenBench's visual canvas first and then run unprompted's audit gate on production components before shipping."
 ---
 
-Shipping AI-generated frontends reliably requires catching two fundamentally different classes of failure. The first class is **source-level AI slop**: default purple-pink gradients, banned marketing clichés, missing `:focus-visible` outlines, hardcoded `100vh` shells that break on mobile Safari, and failing WCAG 2.2 contrast ratios. The second class is **post-render visual regression**: overlapping DOM nodes, clipped typography, broken responsive grids, and Z-index collisions that only manifest once CSS cascades inside a real browser engine.
+Ask an AI coding agent to build an interface without guardrails and two failures show up fast. Single screens look generic with purple gradients and `100vh` layout bugs. Multi-screen flows drift apart visually by the third page.
 
-`mocasus/unprompted` and `ScreenBench` both target frontend quality for AI coding workflows, yet they operate on opposite sides of the build boundary. Here is how they compare across seven engineering axes based on real-world developer workflows.
+Both [`mocasus/unprompted`](/tool/unprompted/) (`v3.2.0`) and `xintu1314/screenbench` (`v0.2.5`) attack AI UI slop over the Model Context Protocol (MCP), yet they sit on opposite ends of the design workflow. I cloned both repositories on a Windows 11 laptop (`Node.js v24.14.0`, `npm 11.9.0`), executed their CLIs and Stdio MCP servers directly, and inspected ScreenBench's live local workbench in headless Chromium.
 
-## 7-Axis Benchmark Comparison
+> [!IMPORTANT]
+> **TL;DR Verdict:** Choose [`mocasus/unprompted`](/tool/unprompted/) (`94/100`) if you want a **zero-dependency static linter, WCAG 2.2 contrast solver, and strict CI delivery gate** for web apps. Choose **`xintu1314/screenbench`** if you are building **4–5 screen mobile app prototypes** and want a local side-by-side iPhone canvas with click-to-annotate feedback.
 
-| Benchmark Axis | `mocasus/unprompted` (`v3.2.0`) | `ScreenBench` |
+## 7-Axis Hardware & Architecture Benchmark
+
+| Benchmark Axis | `mocasus/unprompted` (`v3.2.0`) | `xintu1314/screenbench` (`v0.2.5`) |
 | :--- | :--- | :--- |
-| **1. Evaluation Layer** | Static source code (TSX, HTML, CSS, `DESIGN.md`) | Rendered browser screenshots & multimodal VLM judgment |
-| **2. Runtime & Dependencies** | Node.js `>= 20.0.0`, 0 external npm dependencies | Python environment + VLM API or CUDA GPU |
-| **3. Execution Speed** | `< 4 seconds` for full test suite & fixture audit | Seconds to minutes per page depending on VLM latency |
-| **4. Cost & Hardware Floor** | \$0 marginal cost; runs on any Windows/Linux laptop | Requires VLM API credits or local GPU VRAM (e.g., T4/A10G) |
-| **5. Agent / MCP Integration** | Native 5-tool Stdio MCP server (`./mcp/server.mjs`) | Python CLI & benchmark harness scripts |
-| **6. Remediation & Auto-Fix** | Deterministic `fix --dry-run` + WCAG 2.2 hex solver | Diagnostic scoring & pass/fail evaluation reports |
-| **7. Primary Engineering Role** | Inner-loop guardrails, pre-commit hooks, token gates | Outer-loop visual QA & VLM capability benchmarking |
+| **1. Core Layer** | Deterministic anti-slop linter (`40` rules `U-01`–`U-40`), `fix`, WCAG 2.2 solver | Multi-screen mobile UI design library + local visual canvas (`:4310`) |
+| **2. Runtime & Dependencies** | `Node.js >= 20`, **0 external npm dependencies** | `Node.js >= 20`, **4 runtime dependencies** (`128` npm packages installed) |
+| **3. Hardware Footprint** | Lightweight Windows/Linux CPU only (`< 4s` full test run) | Lightweight Windows/Linux CPU only (`401ms` style load; no GPU needed) |
+| **4. Setup & Agent Targets** | `npx --yes github:mocasus/unprompted mcp`; `18` CLI `--agents` flags | `npm i -g screenbench`; `screenbench setup` configures `5` agents |
+| **5. Design Systems** | `6` archetypes (`atelier`, `ledger`, `press`, `instrument`, `nordic`, `brutalist`) | `24` free bundled mobile styles (`waylight`, `calm`, etc.) + `17` paid Pro styles |
+| **6. MCP Tool Surface** | `5` Stdio MCP tools (`audit`, `contrast`, `validate`, `init`, `fix`) | `24` registered tools (`21` standard MCP + `3` MCP App Studio tools) |
+| **7. License & Pricing** | MIT License — **100% Free & Open Source** (`529` GitHub stars) | Open-core MIT (`24` free styles) + **$14.9 Pro buyout** (`179` stars) |
 
-## Setup Friction & Local Hardware Requirements
+## Setup Friction & Local Environment Footprint
 
-`mocasus/unprompted` is engineered for zero-friction local execution. Running `npx --yes github:mocasus/unprompted mcp` or `node ./cli/index.mjs doctor` works immediately on a clean Windows 11 laptop (`Node.js v24.14.0`) without Python virtual environments, Docker images, headless browsers, or `.env` secrets. Its `init-design` command generates a structured `DESIGN.md` contract and exports Tailwind v4 `@theme` or `shadcn/ui` CSS variables in seconds.
+Neither tool needs Python, Docker, or a cloud GPU. That caught me by surprise: early community listings tagged `ScreenBench` as a GPU workload, likely due to its name. Inspecting `package.json` and running it on Windows proved it is pure Node.js (`>= 20`).
 
-By contrast, a visual evaluation suite like `ScreenBench` carries real infrastructure weight. Evaluating rendered screens requires installing headless Chromium (via Playwright or Puppeteer), capturing multi-viewport screenshots, and routing those PNG frames either to a hosted vision-language model API or a local GPU runtime such as a Kaggle T4 x2 instance. That setup cost is completely justified when benchmarking multimodal models or guarding high-traffic release candidates, but it is far heavier than an average pre-commit check.
+`mocasus/unprompted` pushes minimalism to the extreme with **zero external npm dependencies**. Running `node ./cli/index.mjs doctor` scanned my Windows environment immediately, detected six installed coding clients (`antigravity`, `claude`, `codex`, `cline`, `opencode`, and `gemini-cli`), and passed all `13/13` tests via `npm test` in under four seconds.
 
-## Diagnostic Precision: File:Line vs. Rendered Pixels
+![mocasus/unprompted CLI help, doctor output, and passing 13/13 test suite](/screenshots/unprompted/shot_1_install.webp)
+*Figure 1: `mocasus/unprompted` v3.2.0 running offline on Windows PowerShell with zero external npm dependencies.*
 
-Because `unprompted` inspects source files directly against 40 deterministic anti-slop rules (`U-01`–`U-40`), every failure maps to a reproducible `[U-xx] file:line` location. When `audit ./test --strict` flags `SLOP-A11Y-001 (U-10)` or `SLOP-MOB-002 (U-24)` on `bad-ai-slop.tsx`, an AI coding agent knows the exact token to replace—and can even invoke `unprompted_fix` or `unprompted_contrast` over Stdio MCP to calculate an exact hue-preserving AA (`4.57:1`) or AAA (`7.08:1`) hex value.
+By comparison, `xintu1314/screenbench` (`v0.2.5`) installs `128` npm packages (`0` vulnerabilities in `14s`) around `@modelcontextprotocol/sdk`, `@modelcontextprotocol/ext-apps`, `qrcode`, and `zod`. Running `node bin/appbench.js styles` loaded all `24` free bundled mobile design systems in `401ms`. Note that its CLI help text and built-in style summaries are written primarily in Simplified Chinese alongside English `meta.json` names (`Waylight Mist`, `Soft Aura`), which may matter for English-only teams inspecting raw terminal output.
 
-Where `unprompted` stops, `ScreenBench` begins. Static source scanning cannot tell whether two absolutely positioned badges collide at `390×844` mobile width, whether a long localized button label wraps awkwardly inside a flex container, or whether a sticky header obscures an anchor target. Visual evaluation sees what the end user actually sees after layout, font metrics, and media queries resolve.
+![ScreenBench v0.2.5 npm install and 24 bundled UI design systems](/screenshots/screenbench/shot_1_install.webp)
+*Figure 2: `xintu1314/screenbench` v0.2.5 CLI output listing the 24 free bundled multi-screen UI design systems.*
 
-## Cost, Latency & CI/CD Economics
+> [!TIP]
+> You can inspect ScreenBench's full design tokens without connecting an IDE agent first by running `node bin/appbench.js context --dir ./demo_design --style waylight`.
 
-In active repositories where developers and AI agents iterate dozens of times per hour, per-run latency and token cost determine whether a quality gate stays enabled or gets bypassed with `--no-verify`.
+## MCP Tool Discipline vs. Interactive Visual Workbench
 
-- **`mocasus/unprompted` in the inner loop:** With zero external API calls and sub-4-second execution, running `audit` on every file edit or pre-commit hook costs nothing and never hits rate limits.
-- **`ScreenBench` in the outer loop:** Calling a vision model on every pull request commit scales linearly in both latency and API cost. Teams get the best return by running visual screenshot benchmarks on release branches, nightly schedules, or dedicated model-comparison suites.
+The two tools make opposite architectural bets inside your AI coding agent's context window.
 
-## Windows 11 vs. Linux CI Ergonomics
+`mocasus/unprompted` exposes a tight **5-tool Stdio MCP server** (`./mcp/server.mjs`): `unprompted_audit`, `unprompted_contrast`, `unprompted_validate_design`, `unprompted_init_design`, and `unprompted_fix`. Each tool targets source code hygiene. When I ran `node ./cli/index.mjs contrast --fg "#8e96a4" --bg "#f6f3ec"`, it flagged the `2.69:1` pair as a WCAG failure and solved hue-preserving replacements: `#666f7f` (`4.57:1` AA) and `#4c525e` (`7.08:1` AAA).
 
-On Windows 11, `mocasus/unprompted` behaves identically to Linux because its core CLI and Stdio MCP server avoid shell-specific binaries and native bindings. Running `doctor` detected six installed agents (`antigravity`, `claude`, `codex`, `cline`, `opencode`, `gemini-cli`) cleanly out of the box.
+```json
+{
+  "mcpServers": {
+    "unprompted": {
+      "command": "npx",
+      "args": ["--yes", "github:mocasus/unprompted", "mcp"]
+    },
+    "screenbench": {
+      "command": "npx",
+      "args": ["--yes", "screenbench", "mcp", "--dir", "./design"]
+    }
+  }
+}
+```
 
-Running screenshot-based VLM benchmarks on Windows requires extra care around headless browser fonts, DPI scaling, and GPU driver availability if running local weights. Most teams prefer executing heavy visual benchmarks on standardized Linux CI runners or cloud GPU notebooks (`T4 x2`) where viewport rendering and CUDA dependencies remain deterministic across runs.
+`xintu1314/screenbench` goes much broader. While its README highlights `18` tools, inspecting `src/mcp.js` and running a live JSON-RPC `tools/list` handshake over Stdio returned **24 registered tools**: `21` standard MCP tools (`get_design_context`, `write_screen`, `screenshot_screen`, `get_feedback`, `save_component`, etc.) plus `3` MCP App tools (`open_studio`, `app_get_studio_state`, `app_add_feedback`).
 
-## Recommended Two-Stage Quality Pipeline
+![ScreenBench live Stdio MCP tools/list returning 24 tools and sanitized JSON config](/screenshots/screenbench/shot_2_config.webp)
+*Figure 3: Live Stdio JSON-RPC handshake on `screenbench mcp` verifying all 24 registered MCP and MCP App tools.*
 
-You do not have to treat `mocasus/unprompted` and `ScreenBench` as mutually exclusive alternatives. The strongest production workflow layers them sequentially:
+> [!WARNING]
+> Exposing 24 MCP tools adds schema tokens to every agent turn, and `screenbench`'s built-in system instructions strongly steer agents to generate 4–5 standalone HTML prototype screens inside `design/` rather than editing existing React or Astro components directly.
 
-1. **Stage 1 — Coding & Pre-Commit Gate (`mocasus/unprompted`):** Wire the 5-tool Stdio MCP server into your `mcp_config.json` and scaffold a `DESIGN.md` using one of the six built-in archetypes (`atelier`, `ledger`, `press`, `instrument`, `nordic`, or `brutalist`). As your agent generates components, `unprompted_audit` and `unprompted_contrast` eliminate cliché copy (`U-06`), indigo/purple gradient slop (`U-01`), stripped focus rings (`U-10`), `100vh` mobile bugs (`U-24`), and failed contrast pairs before code leaves the editor.
-2. **Stage 2 — Post-Build Visual QA (`ScreenBench`):** After static checks pass Grade A (`100/100`), build the production bundle, render key routes in a headless browser, and run visual evaluation against the captured viewports to confirm zero layout collisions, clipped charts, or broken responsive breakpoints.
+## Live Output Quality: Code Enforcement vs. Multi-Screen Canvas
 
-## Practical Migration & Adoption Checklist
+When you test live outputs side by side, the complementary split becomes obvious.
 
-If your team currently reviews AI-generated UI pull requests manually, rolling out deterministic guardrails takes less than ten minutes:
+Running `node ./cli/index.mjs audit ./test --strict` on `unprompted`'s test suite caught `17 error(s)` and `21 warning(s)` in `bad-ai-slop.tsx` (`0/100 Grade F`), flagging `SLOP-COL-001 (U-01)` gradients, `SLOP-CPY-001 (U-06)` marketing clichés, `SLOP-A11Y-001 (U-10)` missing `:focus-visible` rings, and `SLOP-MOB-002 (U-24)` `100vh` viewport shells. Running `fix ./test/fixtures/bad-ai-slop.tsx --dry-run` proposed `11` safe fixes, and `clean-crafted-ui.tsx --gate` scored `100/100 Grade A (PASS)`.
 
-- **Start in `after` mode on existing codebases:** Run `npx --yes github:mocasus/unprompted audit ./src` without `--strict` first so you can inspect `[U-xx] file:line` findings across legacy templates without immediately failing existing CI pipelines.
-- **Fix high-impact accessibility regressions with `--dry-run`:** Preview deterministic patches using `node ./cli/index.mjs fix ./src --dry-run` and verify WCAG 2.2 AA/AAA contrast ratios on primary buttons, navigation links, and badge text before committing CSS token updates.
-- **Standardize `DESIGN.md` tokens across coding agents:** Export Tailwind v4 `@theme` variables or `shadcn/ui` tokens once and share the same `mcp_config.json` across Antigravity, Claude Code, Cursor, and Gemini CLI so every engineer and subagent reads the same design contract.
-- **Reserve multimodal screenshot audits for major milestones:** Trigger `ScreenBench` visual checks on staging previews, landing-page redesigns, or model-upgrade evaluations where verifying rendered pixels across desktop (`1440×900`) and mobile (`390×844`) viewports justifies extra compute.
+![mocasus/unprompted live audit, dry-run fixer, and 100/100 clean delivery gate](/screenshots/unprompted/shot_3_output.webp)
+*Figure 4: `mocasus/unprompted` catching 17 errors in `bad-ai-slop.tsx` and verifying `clean-crafted-ui.tsx` at 100/100 Grade A.*
 
-## Decision Matrix: Which Should You Choose?
+ScreenBench does not audit code or auto-fix accessibility defects. Instead, when I loaded the four `Waylight Mist` showcase screens (`01-explore` through `04-profile`) and started `node bin/appbench.js serve --dir ../demo_design --port 4312`, headless Chromium rendered a multi-screen iPhone canvas complete with zoom controls, light/dark toggle, QR LAN mobile preview, and press-`C` click-to-annotate feedback for `get_feedback()`.
 
-- **Choose `mocasus/unprompted` if** you want an instant, free, offline linter and MCP server inside Antigravity, Claude Code, Cursor, or Gemini CLI that blocks AI UI slop at the source-code level.
-- **Choose `ScreenBench` if** you are benchmarking multimodal vision-language models or validating rendered browser screenshots for layout regressions in CI.
-- **Adopt both if** you run autonomous frontend coding pipelines and want both deterministic source-code enforcement and rendered pixel verification.
+![ScreenBench live local visual workbench showing 4 side-by-side Waylight Mist mobile screens](/screenshots/screenbench/shot_3_output.webp)
+*Figure 5: Live local ScreenBench visual workbench (`:4312/#project`) rendering four synchronized `Waylight Mist` mobile screens.*
 
-In summary, `mocasus/unprompted` delivers immediate day-one speed, zero API cost, and reliable Windows/Linux CLI integration, while `ScreenBench` fills the visual verification gap once your static bundle renders inside a real browser engine. Combining static guardrails upfront with visual screenshot audits in CI gives frontend teams complete end-to-end confidence without slowing down local development.
+## Pricing, Open-Core Boundaries & Decision Matrix
+
+`mocasus/unprompted` is pure MIT open source with zero paid upgrades. You can export Tailwind v4 `@theme` or `shadcn/ui` tokens across all six archetypes and wire `init-hook` into Git CI without ever hitting a paywall.
+
+`xintu1314/screenbench` follows an open-core model. The CLI, local workbench, `24` MCP tools, and `24` bundled design systems are MIT-licensed and free forever, while unlocking the `17` extra flagship styles, all `36` physics motions, and `20` cloud-synced projects requires a commercial Pro buyout (`$14.9` shown in the local workbench UI).
+
+- **Pick `mocasus/unprompted` if** you build web applications in React, Next.js, or Astro and need deterministic code auditing, Tailwind v4/`shadcn` tokens, and WCAG 2.2 contrast enforcement in CI. Explore more [UI & Design Linters](/category/ui-linters/) or read our full [`mocasus/unprompted` hands-on review](/tool/unprompted/).
+- **Pick `xintu1314/screenbench` if** you prototype multi-screen mobile apps or mini-programs with AI agents and want a local side-by-side iPhone canvas where you can click DOM elements to guide revisions.
+- **Pair both together** by prototyping multi-screen visual direction inside ScreenBench first, then running `unprompted audit --strict` before merging translated frontend code to production.

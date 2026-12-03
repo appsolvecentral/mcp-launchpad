@@ -13,8 +13,9 @@ export async function getStaticPaths() {
 }
 
 const { tool } = Astro.props;
-const { data, id } = tool;
+const { data, id, body = '' } = tool;
 const { Content, headings } = await render(tool);
+const hasInlineScreenshots = body.includes('/screenshots/');
 const categoryMeta = CATEGORIES[data.category];
 
 const allTools = await getCollection('tools');
@@ -146,7 +147,7 @@ if (data.faqs.length > 0) {
           <Content />
         </div>
 
-        {data.screenshots.length > 0 && (
+        {data.screenshots.length > 0 && !hasInlineScreenshots && (
           <section class="shots-section">
             <h2>Verified Screenshots</h2>
             <div class="shots-grid">

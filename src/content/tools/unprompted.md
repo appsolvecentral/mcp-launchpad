@@ -35,27 +35,29 @@ Ask an AI coding agent to build a SaaS hero section without strict design guardr
 
 `mocasus/unprompted` (`v3.2.0`) attacks that exact problem with deterministic rules instead of vague prompt advice. I cloned the repository on a Windows 11 laptop (`Node.js v24.14.0`, `npm 11.9.0`) and ran its CLI diagnostics, test suite, WCAG 2.2 contrast solver, Stdio MCP server, and auto-fix gates directly against its sample TSX fixtures. Everything executed offline in under four seconds with zero external npm packages installed.
 
-## Quick Specs & Windows Test Summary
+> [!IMPORTANT]
+> **TL;DR Verdict (94/100):** `mocasus/unprompted` is one of the highest-leverage [UI & Design Linters](/category/ui-linters/) for AI coding workflows. It runs offline in seconds with zero external npm dependencies, catches real accessibility and layout defects (`[U-xx] file:line`), and exposes a focused 5-tool Stdio MCP server for Antigravity, Claude Code, Cursor, and Gemini CLI.
 
-| Specification | Verified Value |
-| :--- | :--- |
-| **Repository** | `https://github.com/mocasus/unprompted` |
-| **Package / Version** | `unprompted-ai` (`v3.2.0`) |
-| **License & Cost** | MIT License — 100% Free & Open Source (No API Key Required) |
-| **Runtime** | Node.js `>= 20.0.0` (0 external npm dependencies) |
-| **Rules & Archetypes** | 40 anti-slop rules (`U-01`–`U-40`) across 7 skills; 6 WCAG design archetypes |
-| **CLI & MCP Gates** | 25-rule `audit` scanner, `fix` auto-fixer, WCAG 2.2 `contrast` solver, 5-tool Stdio MCP |
-| **Supported Clients** | 18 `--agents` targets (`antigravity`, `claude`, `codex`, `cursor`, `gemini-cli`, etc.) |
-| **Test Environment** | Windows 11 Laptop (Lightweight CLI/MCP — no GPU required) |
-| **Verdict Score** | `94/100` (Verified Live) |
+## Benchmark Scorecard & Quick Specs
+
+| Evaluation Criterion | Score | Verified Windows Evidence |
+| :--- | :---: | :--- |
+| **Setup Friction** | `24/25` | `0` external npm dependencies; runs via `npx github:mocasus/unprompted` on `Node.js >= 20` |
+| **Reproducibility & Tests** | `29/30` | `npm test` passed `13/13` checks (`< 4s`); deterministic `0/100` vs `100/100` fixture gates |
+| **Hardware Footprint & MCP** | `23/25` | Offline CPU execution; tight 5-tool Stdio MCP server (`./mcp/server.mjs`) |
+| **Documentation & Maintenance** | `18/20` | Clear CLI flags across `18` `--agents` targets; MIT licensed (`v3.2.0`) |
+| **Total Verdict Score** | **`94/100`** | **Verified Live on Windows 11 (`Node.js v24.14.0`)** |
 
 ## First-Hand Setup & Local Diagnostics on Windows
 
-Installation requires zero external npm dependencies, which immediately removes supply-chain bloat and flaky native compilation on Windows. You can launch the interactive setup wizard via `npx github:mocasus/unprompted`, install skills via `npx skills add mocasus/unprompted`, or install natively in Antigravity with `agy plugin install https://github.com/mocasus/unprompted`.
+Installation requires zero external npm dependencies, which removes supply-chain bloat and flaky native compilation on Windows. You can launch the interactive setup wizard via `npx github:mocasus/unprompted`, install skills via `npx skills add mocasus/unprompted`, or install natively in Antigravity with `agy plugin install https://github.com/mocasus/unprompted`.
 
 When I ran `node ./cli/index.mjs doctor` inside the cloned repository directory on Windows, the CLI scanned my local environment immediately without hanging on shell differences. It detected six installed coding clients (`antigravity`, `claude`, `codex`, `cline`, `opencode`, and `gemini-cli`), reported the active `ask` session mode, and noted that no project `DESIGN.md` existed yet in the working directory.
 
-Next, running `npm test` executed `node ./test/run-tests.mjs` and passed all 13 verification checks in under four seconds. Those automated checks cover manifest version synchronization across 21 files, `agentskills.io` frontmatter validation, Tailwind v4 `@theme` and `shadcn/ui` token generation across all six built-in archetypes, and live JSON-RPC handling for the Stdio MCP server.
+![mocasus/unprompted CLI help, doctor diagnostics, and 13/13 passing test suite](/screenshots/unprompted/shot_1_install.webp)
+*Figure 1: `mocasus/unprompted` v3.2.0 `doctor` scan detecting six installed coding clients and `npm test` passing all 13 checks offline.*
+
+Running `npm test` executed `node ./test/run-tests.mjs` and passed all 13 verification checks in under four seconds. Those automated checks cover manifest version synchronization across 21 files, `agentskills.io` frontmatter validation, Tailwind v4 `@theme` and `shadcn/ui` token generation across all six built-in archetypes, and live JSON-RPC handling for the Stdio MCP server.
 
 ### Six Built-In Design Archetypes & Workflow Modes
 
@@ -65,7 +67,8 @@ Rather than letting AI coding agents invent inconsistent palettes and font pairi
 - **`ledger` & `instrument`:** Tabular monospace and crisp dark or mineral-paper palettes designed for B2B SaaS, billing dashboards, and developer CLIs.
 - **`nordic` & `brutalist`:** Minimalist single-canvas layouts or sharp `0px`-radius exposed-grid launches.
 
-You can switch between `during` mode (which appends the `UNPROMPTED DELIVERY GATE` checklist to substantive agent turns) and `after` mode (which audits existing files with `[U-xx] file:line` citations before edits are finalized). In practice, `during` mode works best on greenfield features while `after` mode fits pre-merge cleanup on inherited repositories.
+> [!TIP]
+> Use `during` mode on greenfield features to enforce the `UNPROMPTED DELIVERY GATE` at the end of every agent turn, and switch to `after` mode (`[U-xx] file:line` citations) when auditing inherited React or Astro repositories.
 
 ## Copy-Paste `mcp_config.json` & 5-Tool Stdio MCP Server
 
@@ -94,6 +97,9 @@ Once connected over Stdio, the server exposes five focused tools with compact pa
 
 Most linters report contrast failures without offering a usable replacement color. `unprompted` solves that right in the CLI. I tested `node ./cli/index.mjs contrast --fg "#8e96a4" --bg "#f6f3ec"`. That muted grey-on-cream pair scored `2.69:1`, failing both AA and AAA thresholds. The solver immediately returned `#666f7f` (`4.57:1`) for AA compliance and `#4c525e` (`7.08:1`) for AAA compliance while keeping the original slate hue intact instead of snapping to generic `#000000`.
 
+![WCAG 2.2 contrast solver output and sanitized 5-tool Stdio MCP configuration](/screenshots/unprompted/shot_2_config.webp)
+*Figure 2: Hue-preserving WCAG 2.2 contrast calculation (`2.69:1` solved to AA `#666f7f` and AAA `#4c525e`) alongside the sanitized 5-tool MCP configuration.*
+
 ## Live Slop Audit & Auto-Fix Stress Test
 
 To verify detection accuracy, I ran `node ./cli/index.mjs audit ./test --strict` against the repository's sample TSX fixtures. On `test/fixtures/bad-ai-slop.tsx`, the scanner flagged `17 error(s)` and `21 warning(s)`, assigned a score of `0 / 100 (Grade F)`, and exited non-zero for CI enforcement.
@@ -107,14 +113,17 @@ Representative catches included:
 
 Next, running `node ./cli/index.mjs fix ./test/fixtures/bad-ai-slop.tsx --dry-run` proposed `11 fix(es)` across six rule IDs (`SLOP-COD-001`, `SLOP-CPY-002`, `SLOP-MOB-002`, `SLOP-A11Y-001`, `SLOP-MOT-001`, `SLOP-MOT-002`). Finally, auditing `test/fixtures/clean-crafted-ui.tsx --gate` returned `100/100 Grade A` with `Verdict: PASS`.
 
+![Live slop audit failing bad-ai-slop.tsx and passing clean-crafted-ui.tsx at 100/100](/screenshots/unprompted/shot_3_output.webp)
+*Figure 3: Live CLI stress test catching 17 errors in `bad-ai-slop.tsx`, proposing 11 dry-run fixes, and awarding Grade A to `clean-crafted-ui.tsx`.*
+
 ## Honest Limitations & Windows/Linux Gotchas
 
-Although `mocasus/unprompted` earned a `94/100` Verdict Score in our testing lab, it has three practical limits worth knowing upfront:
+> [!WARNING]
+> **Watch Out in CI:** Passing `--strict` in pre-commit hooks (`init-hook`) returns a non-zero exit code even on advisory warnings like `SLOP-TYP-001`. Test with standard `audit` first on legacy codebases before enabling `--strict` in CI.
 
-1. **Auto-fix only handles deterministic patterns:** On `bad-ai-slop.tsx`, `fix --dry-run` repaired 11 safe CSS, accessibility, and comment defects. It cannot rewrite your grid architecture or replace generic marketing copy—you still need a real `DESIGN.md` and authentic product writing.
-2. **Strict mode fails CI on warnings:** Passing `--strict` in pre-commit hooks (`init-hook`) returns a non-zero exit code even on advisory warnings such as `SLOP-TYP-001`. Start with standard `audit` before enabling `--strict` in CI.
-3. **Node.js 20+ minimum floor:** `package.json` enforces `node >= 20.0.0`. Older Ubuntu LTS or Windows setups stuck on Node 18 will fail on startup until upgraded via `nvm` or `winget`.
+1. **Auto-fix only handles deterministic patterns:** On `bad-ai-slop.tsx`, `fix --dry-run` repaired 11 safe CSS, accessibility, and comment defects. It cannot rewrite your layout grid or replace generic product copy—you still need a real `DESIGN.md` and authentic writing.
+2. **Node.js 20+ minimum floor:** `package.json` enforces `node >= 20.0.0`. Older Ubuntu LTS or Windows setups stuck on Node 18 will fail on startup until upgraded via `nvm` or `winget`.
 
-## Final Verdict
+## Final Verdict & Alternative Comparison
 
-For developers building web interfaces with Antigravity, Claude Code, Cursor, or Gemini CLI, `mocasus/unprompted` is one of the fastest, cleanest zero-dependency guardrails available. It turns subjective UI taste into sub-second CLI checks and a lightweight 5-tool MCP server that runs identically on Windows and Linux without an API key.
+For web engineers building interfaces with Antigravity, Claude Code, Cursor, or Gemini CLI, `mocasus/unprompted` is one of the fastest, cleanest zero-dependency guardrails in our [UI & Design Linters](/category/ui-linters/) hub. If you want a multi-screen mobile prototyping canvas with 24 pre-built visual styles instead of static code linting, see our head-to-head [`mocasus/unprompted` vs ScreenBench comparison](/compare/unprompted-vs-screenbench/).

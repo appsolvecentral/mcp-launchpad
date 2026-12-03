@@ -51,21 +51,25 @@ def map_category(raw: str) -> str:
     return "dev-workflows"
 
 
-def parse_frontmatter(text: str) -> tuple[dict[str, str], list[dict[str, str]], str]:
+def parse_frontmatter(text: str) -> tuple[dict[str, str], list[dict[str, str]], list[str], str]:
     match = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", text, re.DOTALL)
     if not match:
-        return {}, [], text
+        return {}, [], [], text
     raw_fm, body = match.group(1), match.group(2)
     data: dict[str, str] = {}
     fm_faqs: list[dict[str, str]] = []
-    in_faqs = False
+    fm_clients: list[str] = []
+    section: str | None = None
     cur_q: str | None = None
 
     for line in raw_fm.splitlines():
         if re.match(r"^faqs:\s*$", line):
-            in_faqs = True
+            section = "faqs"
             continue
-        if in_faqs:
+        if re.match(r"^supported_clients:\s*$", line):
+            section = "clients"
+            continue
+        if section == "faqs":
             if line.startswith((" ", "\t", "-")):
                 q_m = re.match(r"^\s*-\s*question:\s*(.+)$", line)
                 a_m = re.match(r"^\s*answer:\s*(.+)$", line)
@@ -75,13 +79,20 @@ def parse_frontmatter(text: str) -> tuple[dict[str, str], list[dict[str, str]], 
                     fm_faqs.append({"question": cur_q, "answer": a_m.group(1).strip().strip('"').strip("'")})
                     cur_q = None
                 continue
-            in_faqs = False
+            section = None
+        elif section == "clients":
+            if line.startswith((" ", "\t", "-")):
+                c_m = re.match(r"^\s*-\s*(.+)$", line)
+                if c_m:
+                    fm_clients.append(c_m.group(1).strip().strip('"').strip("'"))
+                continue
+            section = None
 
         if ":" not in line or line.lstrip().startswith("-"):
             continue
         key, val = line.split(":", 1)
         data[key.strip()] = val.strip().strip('"').strip("'")
-    return data, fm_faqs, body
+    return data, fm_faqs, fm_clients, body
 
 
 def parse_manifest(manifest_path: Path) -> dict[str, str]:
@@ -206,6 +217,7 @@ def build_tool_markdown(
     body: str,
     screenshots: list[str],
     faqs: list[dict[str, str]],
+    clients: list[str] | None = None,
 ) -> str:
     for shot in screenshots:
         stem = Path(shot).stem
@@ -223,6 +235,7 @@ def build_tool_markdown(
     test_env = fm.get("test_environment") or manifest.get("environment") or "Windows Laptop (CLI/MCP)"
     verdict_score = parse_score(fm.get("verdict_score", "90"))
     launch_date = fm.get("date") or fm.get("launch_date") or manifest.get("date") or date.today().isoformat()
+    client_list = clients if clients else ["Antigravity", "Claude Code", "Cursor", "Gemini CLI"]
 
     lines = [
         "---",
@@ -235,14 +248,11 @@ def build_tool_markdown(
         f"license: {yaml_quote(license_name)}",
         f"category: {yaml_quote(category)}",
         "supported_clients:",
-        '  - "Antigravity"',
-        '  - "Claude Code"',
-        '  - "Cursor"',
-        '  - "Gemini CLI"',
+        *[f"  - {yaml_quote(c)}" for c in client_list],
         f"test_environment: {yaml_quote(test_env)}",
         f"verdict_score: {verdict_score}",
         f"launch_date: {launch_date}",
-        "featured: false",
+        f"featured: {'true' if fm.get('featured', '').lower() == 'true' else 'false'}",
     ]
     if fm.get("youtube_id"):
         lines.append(f"youtube_id: {yaml_quote(fm['youtube_id'])}")
@@ -357,7 +367,7 @@ def main() -> int:
 
     manifest = parse_manifest(source_dir / "verified_ui_manifest.md")
     raw_text = draft_path.read_text(encoding="utf-8")
-    fm, fm_faqs, raw_body = parse_frontmatter(raw_text)
+    fm, fm_faqs, fm_clients, raw_body = parse_frontmatter(raw_text)
     body_faqs, cleaned_body = extract_faqs_and_clean_body(raw_body)
     faqs = fm_faqs if fm_faqs else body_faqs
 
@@ -380,7 +390,7 @@ def main() -> int:
     out_path = repo_root / "src" / "content" / "tools" / f"{slug}.md"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(
-        build_tool_markdown(fm, manifest, slug, cleaned_body, screenshots, faqs),
+        build_tool_markdown(fm, manifest, slug, cleaned_body, screenshots, faqs, fm_clients),
         encoding="utf-8",
     )
     print(f"Ingested tool review -> {out_path} ({len(screenshots)} screenshots, {len(faqs)} FAQs)")

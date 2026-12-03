@@ -44,7 +44,7 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
       <div class="telemetry-strip" aria-label="Verification Lab Metrics">
         <div class="telemetry-item">
           <strong>{rankedTools.length}</strong>
-          <span>Repos Tested Live</span>
+          <span>Tools Verified Live</span>
         </div>
         <div class="telemetry-item">
           <strong>{comparisons.length}</strong>
@@ -120,7 +120,7 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
           <a href="/compare/" class="view-all">All Comparisons →</a>
         </div>
         <div class="spotlight-grid">
-          {comparisons.slice(0, 2).map((cmp) => (
+          {comparisons.filter((c) => c.id !== 'rpocket-vs-unprompted').slice(0, 2).map((cmp) => (
             <CompareCard cmp={cmp} toolsMap={toolsMap} />
           ))}
         </div>

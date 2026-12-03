@@ -18,10 +18,10 @@ faqs:
 
 Not every trending GitHub repository carrying `"AI Coding Agent"` in its title contains software you should ever let near your terminal. That is why every tool benchmarked at MCP Launchpad goes through **Step 0 live repository inspection** before any binary or installer executes.
 
-When testing Topic #5 from trending developer feeds—[`OrderfenSapphire65294/rpocket-AI-Coding-Agent-Toolkit`](/tool/rpocket/) against [`mocasus/unprompted`](/tool/unprompted/) (`v3.2.0`, `529` stars)—our cloning gate triggered an immediate **Security Halt (`0/100` — Quarantined)**. Here is the exact forensic breakdown comparing a textbook supply-chain lure against an inspectable, zero-dependency open-source CLI (`94/100`).
+When testing Topic #5 from trending developer feeds—**`OrderfenSapphire65294/rpocket-AI-Coding-Agent-Toolkit`** against [`mocasus/unprompted`](/tool/unprompted/) (`v3.2.0`, `529` stars)—our cloning gate triggered an immediate **Security Halt (`0/100` — Quarantined)**. Here is the exact forensic breakdown comparing a textbook supply-chain lure against an inspectable, zero-dependency open-source CLI (`94/100`).
 
 > [!IMPORTANT]
-> **TL;DR Security Verdict:** Do **not** download files linked inside [`rpocket-AI-Coding-Agent-Toolkit`](/tool/rpocket/). The repo contains zero coding-agent software and uses password-locked MediaFire dropper lures (`0/100`). Use [`mocasus/unprompted`](/tool/unprompted/) (`94/100`) instead when you want genuine, auditable CLI + MCP engineering on Windows (`Node.js v24.14.0`).
+> **TL;DR Security Verdict:** Do **not** download files linked inside **`rpocket-AI-Coding-Agent-Toolkit`**. The repo contains zero coding-agent software and uses password-locked MediaFire dropper lures (`0/100`). Use [`mocasus/unprompted`](/tool/unprompted/) (`94/100`) instead when you want genuine, auditable CLI + MCP engineering on Windows (`Node.js v24.14.0`).
 
 ## 7-Axis Forensic & Engineering Benchmark Matrix
 
@@ -98,5 +98,5 @@ Meanwhile, real-world tooling like [`mocasus/unprompted`](/tool/unprompted/) (an
 
 ## Final Verdict: Quarantine vs. Production Adoption
 
-- **Never Install [`OrderfenSapphire65294/rpocket-AI-Coding-Agent-Toolkit`](/tool/rpocket/) (`0/100`):** It failed our Step 0 clone audit completely, shipping zero agent code alongside password-protected third-party executable lures.
+- **Never Install `OrderfenSapphire65294/rpocket-AI-Coding-Agent-Toolkit` (`0/100`):** It failed our Step 0 clone audit completely, shipping zero agent code alongside password-protected third-party executable lures.
 - **Deploy [`mocasus/unprompted`](/tool/unprompted/) (`94/100`) or [`itsthecsguy/ratchet`](https://github.com/itsthecsguy/ratchet):** Both offer open, inspectable codebases, deterministic offline checks, native MCP/agent harness hooks, and repeatable Windows test suites—making them safe building blocks for real agent engineering pipelines.

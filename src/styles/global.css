@@ -128,6 +128,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+  max-width: 100%;
   font-size: 0.78rem;
   font-weight: 500;
   padding: 0.2rem 0.6rem;
@@ -136,6 +137,12 @@ kbd {
   color: var(--text-secondary);
   border: 1px solid var(--border-hairline);
   white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .pill {
+    white-space: normal;
+  }
 }
 
 .score-pill {

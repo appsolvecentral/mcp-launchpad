@@ -27,7 +27,7 @@ export async function GET(context) {
     title: 'MCP Launchpad — Verified MCP Servers & CLI Coding Agents',
     description:
       'Hardware-verified benchmarks, copy-paste mcp_config.json configs, and hands-on developer tool reviews.',
-    site: context.site || 'https://mcp-launchpad.pages.dev',
+    site: context.site || 'https://mcp-launchpad.appsolvecentral.workers.dev',
     items,
     customData: '<language>en-us</language>',
   });

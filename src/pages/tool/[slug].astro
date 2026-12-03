@@ -34,7 +34,7 @@ const ogImage =
   '/favicon.svg';
 
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
-const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.pages.dev').replace(/\/$/, '');
+const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentral.workers.dev').replace(/\/$/, '');
 
 const jsonLd: Record<string, unknown>[] = [
   {

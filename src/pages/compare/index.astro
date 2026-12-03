@@ -5,7 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 const comparisons = (await getCollection('compare')).sort(
   (a, b) => b.data.publish_date.getTime() - a.data.publish_date.getTime()
 );
-const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.pages.dev').replace(/\/$/, '');
+const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentral.workers.dev').replace(/\/$/, '');
 ---
 
 <BaseLayout

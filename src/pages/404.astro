@@ -7,7 +7,7 @@ const topTools = (await getCollection('tools'))
   .sort((a, b) => b.data.verdict_score - a.data.verdict_score)
   .slice(0, 5);
 
-const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.pages.dev').replace(/\/$/, '');
+const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentral.workers.dev').replace(/\/$/, '');
 ---
 
 <BaseLayout

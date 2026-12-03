@@ -1,5 +1,5 @@
 export function GET({ site }) {
-  const baseUrl = (site?.toString() || 'https://mcp-launchpad.pages.dev').replace(/\/$/, '');
+  const baseUrl = (site?.toString() || 'https://mcp-launchpad.appsolvecentral.workers.dev').replace(/\/$/, '');
   const body = `User-agent: *
 Allow: /
 

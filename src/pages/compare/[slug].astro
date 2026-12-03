@@ -18,7 +18,7 @@ const allTools = await getCollection('tools');
 const toolA = allTools.find((t) => t.id === data.tool_a_slug);
 const toolB = allTools.find((t) => t.id === data.tool_b_slug);
 
-const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.pages.dev').replace(/\/$/, '');
+const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentral.workers.dev').replace(/\/$/, '');
 
 const jsonLd: Record<string, unknown>[] = [
   {

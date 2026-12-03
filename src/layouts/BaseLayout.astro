@@ -356,20 +356,61 @@ const year = new Date().getFullYear();
           }
         });
 
-        // Add copy buttons to markdown <pre> blocks
-        document.querySelectorAll('.prose pre').forEach((pre) => {
-          if (pre.parentElement && pre.parentElement.classList.contains('code-block-wrap')) return;
-          const wrap = document.createElement('div');
-          wrap.className = 'code-block-wrap';
-          pre.parentNode?.insertBefore(wrap, pre);
-          wrap.appendChild(pre);
+        // Enhance GitHub-style blockquotes ([!IMPORTANT], [!TIP], [!WARNING])
+        const calloutMap = {
+          '[!IMPORTANT]': { cls: 'callout-important', label: '⚡ Important' },
+          '[!TIP]': { cls: 'callout-tip', label: '💡 Pro Tip' },
+          '[!WARNING]': { cls: 'callout-warning', label: '⚠️ Warning' },
+        };
+
+        document.querySelectorAll('article blockquote').forEach((bq) => {
+          const firstP = bq.querySelector('p');
+          if (!firstP) return;
+          const rawHtml = firstP.innerHTML.trim();
+          for (const [token, meta] of Object.entries(calloutMap)) {
+            if (rawHtml.startsWith(token)) {
+              bq.classList.add(meta.cls);
+              const rest = rawHtml.slice(token.length).replace(/^\s*(?:<br\s*\/?>)?\s*/i, '');
+              firstP.innerHTML = `<span class="callout-title">${meta.label}</span>${rest ? '<br>' + rest : ''}`;
+              break;
+            }
+          }
+        });
+
+        // Wrap <pre><code> inside <article> with language header bar + Copy button
+        document.querySelectorAll('article pre').forEach((pre) => {
+          if (pre.parentElement && pre.parentElement.classList.contains('code-block-wrapper')) return;
+          const codeEl = pre.querySelector('code');
+          if (!codeEl) return;
+
+          const langClass = Array.from(codeEl.classList).find((c) => c.startsWith('language-'));
+          const lang =
+            pre.getAttribute('data-language') ||
+            (langClass ? langClass.replace('language-', '') : '') ||
+            'code';
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'code-block-wrapper';
+
+          const header = document.createElement('div');
+          header.className = 'code-block-header';
+
+          const langSpan = document.createElement('span');
+          langSpan.className = 'code-block-lang';
+          langSpan.textContent = lang;
 
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'code-copy-btn copy-trigger';
           btn.textContent = 'Copy';
-          btn.setAttribute('data-copy-text', pre.textContent || '');
-          wrap.appendChild(btn);
+          btn.setAttribute('data-copy-text', codeEl.textContent || pre.textContent || '');
+
+          header.appendChild(langSpan);
+          header.appendChild(btn);
+
+          pre.parentNode?.insertBefore(wrapper, pre);
+          wrapper.appendChild(header);
+          wrapper.appendChild(pre);
         });
 
         // Search modal

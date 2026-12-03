@@ -65,6 +65,11 @@ if (data.faqs.length > 0) {
       <span class="badge-verified">Head-to-Head Benchmark</span>
       <h1>{data.title}</h1>
       <p class="cmp-summary">{data.winner_summary}</p>
+      <div class="eeat-byline">
+        <span>Verified Live by <strong>MCP Launchpad Lab</strong></span>
+        <span aria-hidden="true">•</span>
+        <a href="/editorial-policy/">Methodology →</a>
+      </div>
       <div class="cmp-links">
         {toolA && (
           <a href={`/tool/${toolA.id}/`} class="btn btn-sm">
@@ -137,7 +142,7 @@ if (data.faqs.length > 0) {
     line-height: 1.2;
   }
   .cmp-summary {
-    margin: 0 0 1rem;
+    margin: 0 0 0.25rem;
     color: var(--text-secondary);
     max-width: 70ch;
   }
@@ -145,6 +150,7 @@ if (data.faqs.length > 0) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
+    margin-top: 0.95rem;
   }
   .cmp-body {
     padding: 1.65rem;

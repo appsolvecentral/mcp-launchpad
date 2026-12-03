@@ -5,5 +5,9 @@ export default defineConfig({
   site: process.env.SITE_URL || 'https://mcp-launchpad.pages.dev',
   output: 'static',
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter: (page) => !page.endsWith('/404/'),
+    }),
+  ],
 });

@@ -146,6 +146,7 @@ def main() -> int:
     artifacts = [
         ("dist/sitemap-index.xml", (dist_dir / "sitemap-index.xml").is_file()),
         ("dist/rss.xml", (dist_dir / "rss.xml").is_file()),
+        ("dist/robots.txt", (dist_dir / "robots.txt").is_file()),
         ("dist/pagefind/", (dist_dir / "pagefind").is_dir()),
     ]
     for _, exists in artifacts:
@@ -169,7 +170,7 @@ def main() -> int:
         print("\nOVERALL STATUS: FAIL")
         return 1
 
-    print(f"\nOVERALL STATUS: PASS ({len(rows)} HTML pages + 3 artifacts verified)")
+    print(f"\nOVERALL STATUS: PASS ({len(rows)} HTML pages + {len(artifacts)} artifacts verified)")
     return 0
 
 

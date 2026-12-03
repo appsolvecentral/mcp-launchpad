@@ -19,9 +19,9 @@ verdict_score: 94
 launch_date: 2026-12-03
 featured: true
 screenshots:
-  - "/screenshots/unprompted/shot_1_install.png"
-  - "/screenshots/unprompted/shot_2_config.png"
-  - "/screenshots/unprompted/shot_3_output.png"
+  - "/screenshots/unprompted/shot_1_install.webp"
+  - "/screenshots/unprompted/shot_2_config.webp"
+  - "/screenshots/unprompted/shot_3_output.webp"
 faqs:
   - question: "Does mocasus/unprompted require an API key or GPU?"
     answer: "No. It runs 100% locally on Node.js >= 20 with zero external npm dependencies, zero API keys, and no GPU requirement."

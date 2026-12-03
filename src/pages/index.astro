@@ -8,6 +8,7 @@ const allTools = await getCollection('tools');
 const rankedTools = [...allTools].sort(
   (a, b) => b.data.verdict_score - a.data.verdict_score || b.data.launch_date.getTime() - a.data.launch_date.getTime()
 );
+const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.pages.dev').replace(/\/$/, '');
 ---
 
 <BaseLayout
@@ -17,7 +18,7 @@ const rankedTools = [...allTools].sort(
   jsonLd={{
     '@type': 'WebSite',
     name: 'MCP Launchpad',
-    url: 'https://mcp-launchpad.pages.dev/',
+    url: `${siteUrl}/`,
     description:
       'Hardware-verified Product Hunt-style launchpad for MCP servers, CLI coding agents, UI linters, and local LLM tools.',
   }}

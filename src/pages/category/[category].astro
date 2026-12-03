@@ -15,6 +15,7 @@ const { categoryMeta } = Astro.props;
 const tools = (await getCollection('tools', ({ data }) => data.category === categoryMeta.slug)).sort(
   (a, b) => b.data.verdict_score - a.data.verdict_score
 );
+const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.pages.dev').replace(/\/$/, '');
 ---
 
 <BaseLayout
@@ -24,12 +25,12 @@ const tools = (await getCollection('tools', ({ data }) => data.category === cate
   jsonLd={{
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://mcp-launchpad.pages.dev/' },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
       {
         '@type': 'ListItem',
         position: 2,
         name: categoryMeta.name,
-        item: `https://mcp-launchpad.pages.dev/category/${categoryMeta.slug}/`,
+        item: `${siteUrl}/category/${categoryMeta.slug}/`,
       },
     ],
   }}

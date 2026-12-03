@@ -2,6 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mcp-launchpad",
   "compatibility_date": "2026-12-03",
+  "vars": {
+    "SITE_URL": "https://mcp-launchpad.appsolvecentral.workers.dev"
+  },
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",

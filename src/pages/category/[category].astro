@@ -15,6 +15,8 @@ const { categoryMeta } = Astro.props;
 const tools = (await getCollection('tools', ({ data }) => data.category === categoryMeta.slug)).sort(
   (a, b) => b.data.verdict_score - a.data.verdict_score
 );
+const hasQuarantinedOnly = tools.length > 0 && tools.every((t) => t.data.verdict_score < 60);
+const feedHeadingPrefix = hasQuarantinedOnly ? 'Audited' : 'Verified';
 const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentral.workers.dev').replace(/\/$/, '');
 ---
 
@@ -52,7 +54,7 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
 
     <section class="cat-feed">
       <div class="section-header">
-        <h2>Verified {categoryMeta.name} ({tools.length})</h2>
+        <h2>{feedHeadingPrefix} {categoryMeta.name} ({tools.length})</h2>
         <a href="/tools/" style="white-space: nowrap;">Search All →</a>
       </div>
 

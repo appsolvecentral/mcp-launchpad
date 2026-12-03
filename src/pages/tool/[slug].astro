@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import QuickSpecsBox from '../../components/QuickSpecsBox.astro';
 import { CATEGORIES } from '../../lib/categories';
+import { getVerdictMeta } from '../../lib/verdict';
 
 export async function getStaticPaths() {
   const tools = await getCollection('tools');
@@ -17,13 +18,15 @@ const { data, id, body = '' } = tool;
 const { Content, headings } = await render(tool);
 const hasInlineScreenshots = body.includes('/screenshots/');
 const categoryMeta = CATEGORIES[data.category];
+const verdict = getVerdictMeta(data.verdict_score);
 
 const allTools = await getCollection('tools');
-const sameCategoryTools = allTools
-  .filter((t) => t.id !== id && t.data.category === data.category)
+const eligibleSimilar = allTools.filter((t) => t.id !== id && (verdict.isQuarantined || t.data.verdict_score >= 60));
+const sameCategoryTools = eligibleSimilar
+  .filter((t) => t.data.category === data.category)
   .sort((a, b) => b.data.verdict_score - a.data.verdict_score);
-const otherVerifiedTools = allTools
-  .filter((t) => t.id !== id && t.data.category !== data.category)
+const otherVerifiedTools = eligibleSimilar
+  .filter((t) => t.data.category !== data.category)
   .sort((a, b) => b.data.verdict_score - a.data.verdict_score);
 const similarTools = [...sameCategoryTools, ...otherVerifiedTools].slice(0, 4);
 
@@ -105,14 +108,14 @@ if (data.faqs.length > 0) {
     <header class="tool-hero card">
       <div class="hero-main">
         <div class="hero-badges">
-          <span class="badge-verified">VERIFIED LIVE</span>
+          <span class={verdict.badgeClass}>{verdict.badgeLabel}</span>
           <a href={`/category/${data.category}/`} class="pill">{categoryMeta.name}</a>
           <span class="pill">{data.license}</span>
         </div>
         <h1>{data.title}</h1>
         <p class="hero-tagline">{data.tagline}</p>
         <div class="eeat-byline">
-          <span>Verified Live by <strong>MCP Launchpad Lab</strong></span>
+          <span>{verdict.isQuarantined ? 'Audited' : 'Verified Live'} by <strong>MCP Launchpad Lab</strong></span>
           <span aria-hidden="true">•</span>
           <a href="/editorial-policy/">Methodology →</a>
         </div>
@@ -120,7 +123,9 @@ if (data.faqs.length > 0) {
 
       <div class="hero-score">
         <span class="score-label">Verdict Score</span>
-        <div class="score-big">{data.verdict_score}<span>/100</span></div>
+        <div class:list={['score-big', { 'score-big--danger': verdict.isQuarantined, 'score-big--warn': verdict.tier === 'caution' }]}>
+          {data.verdict_score}<span>/100</span>
+        </div>
         <a href={data.repo_url} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
           GitHub Repo ↗
         </a>
@@ -130,7 +135,7 @@ if (data.faqs.length > 0) {
     <QuickSpecsBox tool={tool} />
 
     <div class="review-grid">
-      <article class="review-body card" data-pagefind-body>
+      <article class="review-body card" data-pagefind-body data-quarantined={verdict.isQuarantined ? 'true' : undefined}>
         {data.youtube_id && (
           <section class="video-section">
             <h2>Live Walkthrough</h2>
@@ -299,6 +304,12 @@ if (data.faqs.length > 0) {
     font-weight: 800;
     color: var(--accent);
     line-height: 1;
+  }
+  .score-big--warn {
+    color: var(--warn-text);
+  }
+  .score-big--danger {
+    color: var(--danger-text);
   }
   .score-big span {
     font-size: 0.95rem;

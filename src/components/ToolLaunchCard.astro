@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { CATEGORIES } from '../lib/categories';
+import { getCategoryIconSvg, getVerdictMeta } from '../lib/verdict';
 
 interface Props {
   tool: CollectionEntry<'tools'>;
@@ -10,16 +11,12 @@ interface Props {
 const { tool, rank } = Astro.props;
 const { data, id } = tool;
 const categoryMeta = CATEGORIES[data.category];
-const initials = data.tool_name
-  .split(/[\s/-]+/)
-  .filter(Boolean)
-  .slice(0, 2)
-  .map((part) => part[0]?.toUpperCase() ?? '')
-  .join('');
+const verdict = getVerdictMeta(data.verdict_score);
+const iconPath = getCategoryIconSvg(data.category, verdict.isQuarantined);
 ---
 
 <article
-  class="launch-row card"
+  class:list={['launch-row', 'card', { 'launch-row--quarantined': verdict.isQuarantined }]}
   data-category={data.category}
   data-clients={data.supported_clients.join(',').toLowerCase()}
   data-score={data.verdict_score}
@@ -27,11 +24,13 @@ const initials = data.tool_name
 >
   <div class="launch-left">
     {typeof rank === 'number' && <span class="rank-num">#{rank}</span>}
-    <div class="monogram" aria-hidden="true">{initials || 'AI'}</div>
+    <div class:list={['monogram', verdict.monogramClass]} aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={iconPath} />
+    </div>
     <div class="launch-body">
       <div class="launch-title-line">
         <a href={`/tool/${id}/`} class="launch-name">{data.tool_name}</a>
-        <span class="badge-verified">VERIFIED LIVE</span>
+        <span class={verdict.badgeClass}>{verdict.badgeLabel}</span>
       </div>
       <p class="launch-tagline">{data.tagline}</p>
       <div class="launch-meta">
@@ -43,19 +42,30 @@ const initials = data.tool_name
   </div>
 
   <div class="launch-right">
-    <div class="score-pill" title={`Verdict Score: ${data.verdict_score}/100`}>
-      {data.verdict_score}/100
+    <div class="score-stack">
+      <div class:list={['score-pill', verdict.scoreClass]} title={`Verdict Score: ${data.verdict_score}/100`}>
+        {data.verdict_score}/100
+      </div>
+      <div class="score-meter" aria-hidden="true">
+        <span class:list={['score-meter-fill', verdict.isQuarantined ? 'fill-danger' : verdict.tier === 'caution' ? 'fill-warn' : 'fill-ok']} style={`width: ${Math.max(4, data.verdict_score)}%`}></span>
+      </div>
     </div>
     <div class="launch-actions">
-      <button
-        type="button"
-        class="btn btn-sm copy-trigger"
-        data-copy-text={data.install_cmd}
-        title={data.install_cmd}
-      >
-        Copy Install
-      </button>
-      <a href={`/tool/${id}/`} class="btn btn-primary btn-sm">Review →</a>
+      {verdict.isQuarantined ? (
+        <a href={`/tool/${id}/`} class="btn btn-sm btn-danger-outline">Security Audit →</a>
+      ) : (
+        <>
+          <button
+            type="button"
+            class="btn btn-sm copy-trigger"
+            data-copy-text={data.install_cmd}
+            title={data.install_cmd}
+          >
+            Copy Install
+          </button>
+          <a href={`/tool/${id}/`} class="btn btn-primary btn-sm">Review →</a>
+        </>
+      )}
     </div>
   </div>
 </article>
@@ -156,6 +166,52 @@ const initials = data.tool_name
       flex-direction: column;
       align-items: flex-end;
     }
+  }
+  .launch-row--quarantined {
+    border-color: var(--danger-border);
+  }
+  .launch-row--quarantined:hover {
+    border-color: var(--danger-text);
+  }
+  .monogram--danger {
+    background: var(--danger-soft) !important;
+    color: var(--danger-text) !important;
+    border-color: var(--danger-border) !important;
+  }
+  .score-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.3rem;
+  }
+  .score-meter {
+    width: 68px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    overflow: hidden;
+  }
+  .score-meter-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+  }
+  .fill-ok {
+    background: var(--accent);
+  }
+  .fill-warn {
+    background: var(--warn-text);
+  }
+  .fill-danger {
+    background: var(--danger-text);
+  }
+  .btn-danger-outline {
+    border-color: var(--danger-border);
+    color: var(--danger-text);
+    background: var(--danger-soft);
+  }
+  .btn-danger-outline:hover {
+    border-color: var(--danger-text);
   }
   .launch-actions {
     display: flex;

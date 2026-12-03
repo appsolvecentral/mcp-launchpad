@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { CATEGORIES } from '../lib/categories';
+import { getVerdictMeta } from '../lib/verdict';
 
 interface Props {
   tool: CollectionEntry<'tools'>;
@@ -9,6 +10,7 @@ interface Props {
 const { tool } = Astro.props;
 const { data, id } = tool;
 const categoryMeta = CATEGORIES[data.category];
+const verdict = getVerdictMeta(data.verdict_score);
 const formattedDate = data.launch_date.toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'short',
@@ -56,7 +58,9 @@ const tomlSnippet = `[mcp_servers.${id}]\ncommand = ${JSON.stringify(mcpCmd)}\na
     </div>
     <div class="spec-item">
       <span class="spec-label">Verdict Score</span>
-      <span class="spec-value score-text">{data.verdict_score}/100</span>
+      <span class:list={['spec-value', 'score-text', { 'score-text--danger': verdict.isQuarantined, 'score-text--warn': verdict.tier === 'caution' }]}>
+        {data.verdict_score}/100
+      </span>
     </div>
     <div class="spec-item">
       <span class="spec-label">Supported Clients</span>
@@ -64,7 +68,13 @@ const tomlSnippet = `[mcp_servers.${id}]\ncommand = ${JSON.stringify(mcpCmd)}\na
     </div>
   </div>
 
-  <div class="install-bar" data-config-tabs>
+  {verdict.isQuarantined ? (
+    <div class="quarantine-install-bar">
+      <span class="badge-danger">QUARANTINED</span>
+      <span>Install commands and MCP snippets disabled — this repository failed Step 0 verification. Read the audit below before trusting any download links.</span>
+    </div>
+  ) : (
+    <div class="install-bar" data-config-tabs>
     <div class="install-header">
       <div class="config-tabs" role="tablist" aria-label="Configuration formats">
         <button type="button" role="tab" class="cfg-tab active" aria-selected="true" data-tab="cli">
@@ -96,6 +106,7 @@ const tomlSnippet = `[mcp_servers.${id}]\ncommand = ${JSON.stringify(mcpCmd)}\na
       <pre class="install-pre"><code>{tomlSnippet}</code></pre>
     </div>
   </div>
+  )}
 </section>
 
 <script is:inline>
@@ -171,6 +182,23 @@ const tomlSnippet = `[mcp_servers.${id}]\ncommand = ${JSON.stringify(mcpCmd)}\na
   .score-text {
     font-family: var(--font-mono);
     color: var(--accent);
+  }
+  .score-text--warn {
+    color: var(--warn-text);
+  }
+  .score-text--danger {
+    color: var(--danger-text);
+  }
+  .quarantine-install-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    background: var(--danger-soft);
+    border-top: 1px solid var(--danger-border);
+    color: var(--text-primary);
+    font-size: 0.88rem;
   }
   .install-header {
     display: flex;

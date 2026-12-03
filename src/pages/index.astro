@@ -2,9 +2,11 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ToolLaunchCard from '../components/ToolLaunchCard.astro';
+import CompareCard from '../components/CompareCard.astro';
 import { CATEGORY_LIST } from '../lib/categories';
 
 const allTools = await getCollection('tools');
+const toolsMap = new Map(allTools.map((t) => [t.id, t]));
 const rankedTools = [...allTools].sort(
   (a, b) => b.data.verdict_score - a.data.verdict_score || b.data.launch_date.getTime() - a.data.launch_date.getTime()
 );
@@ -42,7 +44,7 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
       <div class="telemetry-strip" aria-label="Verification Lab Metrics">
         <div class="telemetry-item">
           <strong>{rankedTools.length}</strong>
-          <span>Tools Verified Live</span>
+          <span>Repos Tested Live</span>
         </div>
         <div class="telemetry-item">
           <strong>{comparisons.length}</strong>
@@ -119,12 +121,7 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
         </div>
         <div class="spotlight-grid">
           {comparisons.slice(0, 2).map((cmp) => (
-            <a href={`/compare/${cmp.id}/`} class="card spotlight-card">
-              <span class="badge-verified">7-Axis Benchmark</span>
-              <h3>{cmp.data.title}</h3>
-              <p>{cmp.data.winner_summary}</p>
-              <span class="spotlight-cta">Read Full Benchmark →</span>
-            </a>
+            <CompareCard cmp={cmp} toolsMap={toolsMap} />
           ))}
         </div>
       </section>
@@ -134,8 +131,15 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
 
 <style>
   .hero-banner {
-    padding: 2rem 1.75rem;
+    position: relative;
+    overflow: hidden;
+    padding: 2.15rem 1.85rem;
     margin-bottom: 1.5rem;
+    background-image:
+      radial-gradient(640px 240px at 88% -10%, var(--accent-soft), transparent 72%),
+      radial-gradient(circle at 1px 1px, var(--border-hairline) 1px, transparent 0);
+    background-size: auto, 24px 24px;
+    border-color: var(--accent-border);
   }
   .hero-top {
     display: flex;
@@ -268,38 +272,13 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
   }
   .spotlight-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
-  .spotlight-card {
-    padding: 1.35rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    color: inherit;
-    text-decoration: none;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-  .spotlight-card:hover {
-    border-color: var(--accent-border);
-    box-shadow: var(--shadow-elevated);
-    text-decoration: none;
-  }
-  .spotlight-card h3 {
-    margin: 0.15rem 0 0;
-    font-size: 1.12rem;
-    color: var(--text-primary);
-  }
-  .spotlight-card p {
-    margin: 0;
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-  }
-  .spotlight-cta {
-    margin-top: auto;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--accent);
+  @media (min-width: 768px) {
+    .spotlight-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 </style>
 

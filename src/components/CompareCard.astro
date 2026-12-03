@@ -1,0 +1,133 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getVerdictMeta } from '../lib/verdict';
+
+interface Props {
+  cmp: CollectionEntry<'compare'>;
+  toolsMap: Map<string, CollectionEntry<'tools'>>;
+}
+
+const { cmp, toolsMap } = Astro.props;
+const toolA = toolsMap.get(cmp.data.tool_a_slug);
+const toolB = toolsMap.get(cmp.data.tool_b_slug);
+const aMeta = toolA ? getVerdictMeta(toolA.data.verdict_score) : null;
+const bMeta = toolB ? getVerdictMeta(toolB.data.verdict_score) : null;
+const hasQuarantined = Boolean(aMeta?.isQuarantined || bMeta?.isQuarantined);
+---
+
+<a href={`/compare/${cmp.id}/`} class="card compare-card">
+  <div class="cmp-card-top">
+    <span class={hasQuarantined ? 'badge-warn' : 'badge-verified'}>
+      {hasQuarantined ? 'Security + Benchmark' : '7-Axis Benchmark'}
+    </span>
+    <span class="cmp-date">
+      {cmp.data.publish_date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+    </span>
+  </div>
+
+  <h3>{cmp.data.title}</h3>
+
+  <div class="cmp-versus-bar" aria-label="Contender Verdict Scores">
+    <span class:list={['cmp-chip', { 'cmp-chip--danger': aMeta?.isQuarantined }]}>
+      <code>{toolA ? toolA.data.tool_name : cmp.data.tool_a_slug}</code>
+      {toolA && <strong>{toolA.data.verdict_score}/100</strong>}
+    </span>
+    <span class="cmp-vs-sep" aria-hidden="true">vs</span>
+    <span class:list={['cmp-chip', { 'cmp-chip--danger': bMeta?.isQuarantined }]}>
+      <code>{toolB ? toolB.data.tool_name : cmp.data.tool_b_slug}</code>
+      {toolB && <strong>{toolB.data.verdict_score}/100</strong>}
+    </span>
+  </div>
+
+  <p>{cmp.data.winner_summary}</p>
+  <span class="cmp-link">Read Full Comparison →</span>
+</a>
+
+<style>
+  .compare-card {
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .compare-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-elevated);
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
+  .cmp-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .cmp-date {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .compare-card h3 {
+    margin: 0.1rem 0 0;
+    font-size: 1.12rem;
+    line-height: 1.35;
+    color: var(--text-primary);
+  }
+  .cmp-versus-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.1rem 0;
+  }
+  .cmp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.55rem;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    font-size: 0.76rem;
+    max-width: 100%;
+  }
+  .cmp-chip code {
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+  .cmp-chip strong {
+    font-family: var(--font-mono);
+    color: var(--accent-hover);
+    white-space: nowrap;
+  }
+  .cmp-chip--danger {
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+  }
+  .cmp-chip--danger strong {
+    color: var(--danger-text);
+  }
+  .cmp-vs-sep {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .compare-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+  .cmp-link {
+    margin-top: auto;
+    padding-top: 0.25rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+</style>

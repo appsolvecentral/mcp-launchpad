@@ -19,6 +19,7 @@ const toolA = allTools.find((t) => t.id === data.tool_a_slug);
 const toolB = allTools.find((t) => t.id === data.tool_b_slug);
 
 const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentral.workers.dev').replace(/\/$/, '');
+const hasQuarantinedContender = Boolean((toolA && toolA.data.verdict_score < 60) || (toolB && toolB.data.verdict_score < 60));
 
 const jsonLd: Record<string, unknown>[] = [
   {
@@ -63,7 +64,9 @@ if (data.faqs.length > 0) {
     </nav>
 
     <header class="cmp-hero card">
-      <span class="badge-verified">Head-to-Head Benchmark</span>
+      <span class={hasQuarantinedContender ? 'badge-warn' : 'badge-verified'}>
+        {hasQuarantinedContender ? 'Security + Benchmark' : 'Head-to-Head Benchmark'}
+      </span>
       <h1>{data.title}</h1>
       <p class="cmp-summary">{data.winner_summary}</p>
       <div class="eeat-byline">
@@ -73,12 +76,12 @@ if (data.faqs.length > 0) {
       </div>
       <div class="cmp-links">
         {toolA && (
-          <a href={`/tool/${toolA.id}/`} class="btn btn-sm">
+          <a href={`/tool/${toolA.id}/`} class:list={['btn', 'btn-sm', { 'btn-danger-chip': toolA.data.verdict_score < 60 }]}>
             {toolA.data.tool_name} ({toolA.data.verdict_score}/100) →
           </a>
         )}
         {toolB && (
-          <a href={`/tool/${toolB.id}/`} class="btn btn-sm">
+          <a href={`/tool/${toolB.id}/`} class:list={['btn', 'btn-sm', { 'btn-danger-chip': toolB.data.verdict_score < 60 }]}>
             {toolB.data.tool_name} ({toolB.data.verdict_score}/100) →
           </a>
         )}
@@ -86,7 +89,7 @@ if (data.faqs.length > 0) {
     </header>
 
     <div class="review-grid">
-      <article class="cmp-body card" data-pagefind-body>
+      <article class="cmp-body card" data-pagefind-body data-quarantined={hasQuarantinedContender ? 'true' : undefined}>
         <div class="prose">
           <Content />
         </div>
@@ -156,6 +159,11 @@ if (data.faqs.length > 0) {
     flex-wrap: wrap;
     gap: 0.6rem;
     margin-top: 0.95rem;
+  }
+  .btn-danger-chip {
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+    color: var(--danger-text);
   }
   .cmp-body {
     padding: 1.65rem;

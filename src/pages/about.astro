@@ -34,7 +34,7 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
       <h2>Why Live Hardware Testing Matters</h2>
       <p>
         Modern AI developer directories routinely scrape GitHub READMEs and publish untested hype summaries. In real
-        day-to-day engineering, half of those tools fail on Windows PowerShell path handling, ship broken
+        day-to-day engineering, half of those tools fail on Windows PowerShell path handling, ship broken{' '}
         <code>npx</code> or <code>uvx</code> entrypoints, or exhaust GPU VRAM before a single prompt finishes.
       </p>
       <p>
@@ -68,8 +68,9 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
 
 <style>
   .trust-card {
-    padding: 2rem;
+    padding: 2.15rem;
     max-width: 820px;
+    margin: 0 auto;
   }
   .trust-card h1 {
     margin-top: 0;

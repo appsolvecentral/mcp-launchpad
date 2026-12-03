@@ -13,6 +13,12 @@
   --accent-hover: #047857;
   --accent-soft: #ecfdf5;
   --accent-border: #a7f3d0;
+  --warn-text: #b45309;
+  --warn-soft: #fef3c7;
+  --warn-border: #fcd34d;
+  --danger-text: #dc2626;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
   --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04);
   --shadow-elevated: 0 6px 18px rgba(17, 24, 39, 0.07);
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -24,21 +30,27 @@
 }
 
 [data-theme='dark'] {
-  --bg-canvas: #0b0f17;
+  --bg-canvas: #090d14;
   --bg-card: #111827;
-  --bg-subtle: #1f2937;
+  --bg-subtle: #1e293b;
   --bg-code: #030712;
   --text-primary: #f9fafb;
   --text-secondary: #d1d5db;
   --text-muted: #9ca3af;
-  --border-hairline: #1f2937;
+  --border-hairline: #1e293b;
   --border-strong: #374151;
   --accent: #10b981;
   --accent-hover: #34d399;
-  --accent-soft: rgba(16, 185, 129, 0.12);
-  --accent-border: rgba(16, 185, 129, 0.34);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-elevated: 0 6px 20px rgba(0, 0, 0, 0.42);
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --accent-border: rgba(16, 185, 129, 0.38);
+  --warn-text: #fbbf24;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --warn-border: rgba(245, 158, 11, 0.4);
+  --danger-text: #f87171;
+  --danger-soft: rgba(239, 68, 68, 0.15);
+  --danger-border: rgba(239, 68, 68, 0.42);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.48);
 }
 
 *,
@@ -97,7 +109,9 @@ kbd {
 }
 
 /* Badges & Pills */
-.badge-verified {
+.badge-verified,
+.badge-warn,
+.badge-danger {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -111,17 +125,45 @@ kbd {
   text-transform: uppercase;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
+}
+
+.badge-verified {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-hover);
   border: 1px solid var(--accent-border);
 }
 
-.badge-verified::before {
+.badge-warn {
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  border: 1px solid var(--warn-border);
+}
+
+.badge-danger {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+}
+
+.badge-verified::before,
+.badge-warn::before,
+.badge-danger::before {
   content: '';
   width: 6px;
   height: 6px;
   border-radius: 50%;
+}
+
+.badge-verified::before {
   background: var(--accent);
+}
+
+.badge-warn::before {
+  background: var(--warn-text);
+}
+
+.badge-danger::before {
+  background: var(--danger-text);
 }
 
 .pill {
@@ -155,8 +197,21 @@ kbd {
   padding: 0.35rem 0.65rem;
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-hover);
   border: 1px solid var(--accent-border);
+  white-space: nowrap;
+}
+
+.score-pill--warn {
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  border-color: var(--warn-border);
+}
+
+.score-pill--danger {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
 }
 
 /* Buttons */
@@ -349,7 +404,8 @@ kbd {
 /* GitHub-style Callout Blocks */
 .prose blockquote.callout-important,
 .prose blockquote.callout-tip,
-.prose blockquote.callout-warning {
+.prose blockquote.callout-warning,
+.prose blockquote.callout-danger {
   padding: 1rem 1.2rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
@@ -369,6 +425,13 @@ kbd {
 .prose blockquote.callout-warning {
   border-left-color: #d97706;
   background: rgba(217, 119, 6, 0.09);
+}
+
+.prose blockquote.callout-danger {
+  border-left-color: var(--danger-text);
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+  border-left-width: 4px;
 }
 
 [data-theme='dark'] .prose blockquote.callout-important {
@@ -417,6 +480,10 @@ blockquote.callout-warning .callout-title {
 }
 [data-theme='dark'] blockquote.callout-warning .callout-title {
   color: #fbbf24;
+}
+
+blockquote.callout-danger .callout-title {
+  color: var(--danger-text);
 }
 
 .prose a {
@@ -552,6 +619,20 @@ blockquote.callout-warning .callout-title {
   border: 1px solid var(--border-hairline);
 }
 
+.prose td code,
+.prose th code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.prose .score-cell {
+  white-space: nowrap;
+  width: 1%;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
 .prose th {
   background: var(--bg-subtle);
   font-weight: 600;
@@ -676,4 +757,83 @@ html[data-theme='dark'] .pagefind-ui__result-excerpt mark {
 .copy-toast.show {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* Reading Progress Bar & Active TOC Scroll-Spy */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), #34d399);
+  z-index: 60;
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+
+.toc-list a {
+  display: block;
+  padding: 0.16rem 0 0.16rem 0.55rem;
+  border-left: 2px solid transparent;
+  color: var(--text-secondary);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.toc-list a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.toc-list a.active {
+  color: var(--accent-hover);
+  border-left-color: var(--accent);
+  font-weight: 600;
+}
+
+/* Click-to-Zoom Article Screenshot Lightbox */
+figure.article-figure img {
+  cursor: zoom-in;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+figure.article-figure img:hover {
+  border-color: var(--accent-border);
+}
+
+.img-lightbox {
+  max-width: min(1180px, 95vw);
+  max-height: 92vh;
+  padding: 0.75rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-elevated);
+}
+
+.img-lightbox::backdrop {
+  background: rgba(9, 13, 20, 0.82);
+  backdrop-filter: blur(4px);
+}
+
+.lightbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.lightbox-img {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 8px;
+  border: 1px solid var(--border-hairline);
 }

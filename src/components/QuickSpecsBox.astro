@@ -133,6 +133,12 @@ const tomlSnippet = `[mcp_servers.${id}]\ncommand = ${JSON.stringify(mcpCmd)}\na
 <style>
   .quick-specs {
     overflow: hidden;
+    max-width: 100%;
+  }
+  .install-bar,
+  .cfg-panel {
+    min-width: 0;
+    max-width: 100%;
   }
   .specs-grid {
     display: grid;
@@ -142,6 +148,7 @@ const tomlSnippet = `[mcp_servers.${id}]\ncommand = ${JSON.stringify(mcpCmd)}\na
     border-bottom: 1px solid var(--border-hairline);
   }
   .spec-item {
+    min-width: 0;
     background: var(--bg-card);
     padding: 0.85rem 1rem;
     display: flex;
@@ -159,6 +166,7 @@ const tomlSnippet = `[mcp_servers.${id}]\ncommand = ${JSON.stringify(mcpCmd)}\na
     font-size: 0.9rem;
     font-weight: 600;
     color: var(--text-primary);
+    overflow-wrap: anywhere;
   }
   .score-text {
     font-family: var(--font-mono);

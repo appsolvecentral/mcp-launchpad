@@ -243,9 +243,16 @@ kbd {
 .review-body,
 .cmp-body,
 .prose,
-.sticky-sidebar {
+.sticky-sidebar,
+.table-scroll-wrap,
+.code-block-wrapper {
   min-width: 0;
   max-width: 100%;
+}
+
+.review-body,
+.cmp-body {
+  overflow-x: clip;
 }
 
 .sticky-sidebar {
@@ -412,6 +419,10 @@ blockquote.callout-warning .callout-title {
   color: #fbbf24;
 }
 
+.prose a {
+  overflow-wrap: anywhere;
+}
+
 .prose code {
   font-size: 0.88em;
   padding: 0.14rem 0.36rem;
@@ -419,10 +430,13 @@ blockquote.callout-warning .callout-title {
   background: var(--bg-subtle);
   color: var(--text-primary);
   border: 1px solid var(--border-hairline);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Fenced Code Block Wrapper & Header Bar */
 .code-block-wrapper {
+  width: 100%;
   margin: 1.35rem 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -476,6 +490,8 @@ blockquote.callout-warning .callout-title {
   background: transparent;
   color: inherit;
   font-size: 0.86rem;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .code-copy-btn {

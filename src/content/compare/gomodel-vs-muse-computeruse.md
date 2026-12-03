@@ -16,12 +16,12 @@ faqs:
     answer: "No. While GoModel automatically stores request logs, usage metrics, and model catalogs in local SQLite and filesystem storage by default, enabling cache.response.simple without Redis logs a startup warning because exact and semantic response caching both require external Redis or vector storage."
 ---
 
-Infrastructure builders and computer-use agent engineers often collide on how to route local model traffic versus how to give agents eyes and hands on a workstation. [`ENTERPILOT/GoModel`](/tool/gomodel/) (`v0.2.9`, `1,439` GitHub stars) and [`trrrrrryg/muse-computeruse`](/tool/muse-computeruse/) (`bridge.py v2.1`, `49` stars) tackle those two boundaries with zero Python bloat on the hot path.
+Infrastructure builders and computer-use agent engineers often collide on how to route local model traffic versus how to give agents eyes and hands on a workstation. [`ENTERPILOT/GoModel`](/tool/gomodel/) (`v0.2.9`, `1,439` GitHub stars) and [`trrrrrryg/muse-computeruse`](https://github.com/trrrrrryg/muse-computeruse) (`bridge.py v2.1`, `49` stars) tackle those two boundaries with zero Python bloat on the hot path.
 
 I verified both MIT-licensed projects live on Windows 11 (`Python 3.10.11`, Chromium, and isolated localhost endpoints). I ran `gomodel.exe` against a local Ollama mock server, executed its LiteLLM migrator, captured its embedded Admin Dashboard UI, and benchmarked `muse-computeruse`'s Win32 monitor detection and UIA snapshot tree pruner live—while strictly quarantining external Redis clusters, live Tailscale VMs, and `FlaUI.Mcp.exe` desktop clicks.
 
 > [!IMPORTANT]
-> **TL;DR Verdict:** Pick [`ENTERPILOT/GoModel`](/tool/gomodel/) when you need a single `52.6 MiB` Go binary translating OpenAI, Anthropic, Gemini, Ollama, and `/mcp` traffic with SQLite logging and `4.07 ms` proxy overhead. Pick [`trrrrrryg/muse-computeruse`](/tool/muse-computeruse/) when a remote Linux agent needs fast Windows desktop automation via pruned UIA trees and DPI-aware fallback screenshots.
+> **TL;DR Verdict:** Pick [`ENTERPILOT/GoModel`](/tool/gomodel/) when you need a single `52.6 MiB` Go binary translating OpenAI, Anthropic, Gemini, Ollama, and `/mcp` traffic with SQLite logging and `4.07 ms` proxy overhead. Pick **`trrrrrryg/muse-computeruse`** when a remote Linux agent needs fast Windows desktop automation via pruned UIA trees and DPI-aware fallback screenshots.
 
 ## 7-Axis Architecture & Windows Verification Matrix
 
@@ -106,5 +106,5 @@ Meanwhile, `muse-computeruse` avoids plain-text tunnel credentials by reading `X
 ## Final Verdict: Which Tool Should You Deploy?
 
 - **Deploy [`ENTERPILOT/GoModel`](/tool/gomodel/)** as your primary local or team gateway when consolidating OpenAI, Anthropic, Ollama/vLLM, budgets, Prometheus metrics, and aggregated `/mcp` access into one fast Windows or Linux binary.
-- **Deploy [`trrrrrryg/muse-computeruse`](/tool/muse-computeruse/)** alongside an agent VM when automating stubborn Windows apps (including mixed-DPI dual screens and IME-heavy desktop inputs) via pruned UIA semantics instead of slow screenshot loops.
+- **Deploy [`trrrrrryg/muse-computeruse`](https://github.com/trrrrrryg/muse-computeruse)** alongside an agent VM when automating stubborn Windows apps (including mixed-DPI dual screens and IME-heavy desktop inputs) via pruned UIA semantics instead of slow screenshot loops.
 - **Combine them** when running remote desktop agents cleanly: point your VM agent's LLM traffic through GoModel for budget caps and telemetry while routing GUI actions through `bridge.py` (`39` MCP tools) on your target Windows host.

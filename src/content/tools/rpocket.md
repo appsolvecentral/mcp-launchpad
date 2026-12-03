@@ -105,7 +105,7 @@ Trending star feeds on GitHub frequently get gamed with bot stars and keyword-st
 3. **Never grant blind Administrator elevation to an agent wrapper:** Coding-agent linters, MCP servers, and CLI tools run cleanly inside ordinary user-space permissions; demanding *"Run as Administrator"* during archive extraction is an immediate walk-away signal.
 
 > [!TIP]
-> **Safe Verified Alternatives:** Looking for genuinely open, inspectable CLI coding-agent guardrails? Read our [`rpocket` vs `unprompted` forensic comparison](/compare/rpocket-vs-unprompted/), try [`mocasus/unprompted`](/tool/unprompted/) (`94/100`), or deploy [`itsthecsguy/ratchet`](/tool/ratchet/) (`93/100`) in our [CLI Coding Agents](/category/cli-coding-agents/) hub.
+> **Safe Verified Alternatives:** Looking for genuinely open, inspectable CLI coding-agent guardrails? Read our [`rpocket` vs `unprompted` forensic comparison](/compare/rpocket-vs-unprompted/), try [`mocasus/unprompted`](/tool/unprompted/) (`94/100`), or check [`itsthecsguy/ratchet`](/compare/seo-turbo-vs-ratchet/) in our [CLI Coding Agents](/category/cli-coding-agents/) hub.
 
 ## Final Verdict
 

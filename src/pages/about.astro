@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.pages.dev').replace(/\/$/, '');
+---
+
+<BaseLayout
+  title="About & Hardware Verification Lab — MCP Launchpad"
+  description="How MCP Launchpad tests MCP servers, CLI coding agents, and developer utilities live on Windows 11 CLI/MCP setups and Kaggle Free GPU T4 x2 instances."
+  canonicalPath="/about/"
+  jsonLd={{
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+      { '@type': 'ListItem', position: 2, name: 'About', item: `${siteUrl}/about/` },
+    ],
+  }}
+>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span>About</span>
+    </nav>
+
+    <article class="trust-card card prose">
+      <h1>About MCP Launchpad &amp; Our Live Verification Standard</h1>
+      <p>
+        <strong>MCP Launchpad</strong> is an independent developer tool directory and technical review hub dedicated to
+        Model Context Protocol (MCP) servers, terminal-native AI coding agents, deterministic UI linters, and local LLM
+        utilities.
+      </p>
+
+      <h2>Why Live Hardware Testing Matters</h2>
+      <p>
+        Modern AI developer directories routinely scrape GitHub READMEs and publish untested hype summaries. In real
+        day-to-day engineering, half of those tools fail on Windows PowerShell path handling, ship broken
+        <code>npx</code> or <code>uvx</code> entrypoints, or exhaust GPU VRAM before a single prompt finishes.
+      </p>
+      <p>
+        Before any Verdict Score or copy-paste <code>mcp_config.json</code> snippet appears on MCP Launchpad, we
+        execute the tool end-to-end in one of two standardized hardware environments:
+      </p>
+
+      <ul>
+        <li>
+          <strong>Windows 11 Developer Laptop (CLI / Stdio MCP / Zero-GPU):</strong> Used for Stdio MCP servers,
+          Node.js and Python CLI tools, AST linters, and local dev workflows. We verify cold install commands, run
+          built-in test suites, inspect JSON-RPC tool discovery, and record real terminal exit codes.
+        </li>
+        <li>
+          <strong>Kaggle Free GPU (NVIDIA T4 x2, 32 GB Combined VRAM):</strong> Used for quantized local LLM runners,
+          vLLM/Ollama gateways, and multimodal screen-evaluation harnesses. We measure tokens per second, peak VRAM
+          consumption, and tool-calling JSON accuracy under realistic context sizes.
+        </li>
+      </ul>
+
+      <h2>Sanitized, Copy-Paste Ready Configs</h2>
+      <p>
+        Every <code>mcp_config.json</code> and CLI command published in our reviews is sanitized to use portable
+        arguments and environment variable placeholders—never hardcoded secrets or machine-specific local paths—so
+        developers using Antigravity, Claude Code, Cursor, Gemini CLI, Codex, or OpenCode can adopt verified tools
+        safely in minutes.
+      </p>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .trust-card {
+    padding: 2rem;
+    max-width: 820px;
+  }
+  .trust-card h1 {
+    margin-top: 0;
+  }
+</style>

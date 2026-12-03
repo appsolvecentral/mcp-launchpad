@@ -1,0 +1,183 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLaunchCard from '../components/ToolLaunchCard.astro';
+import { CATEGORY_LIST } from '../lib/categories';
+
+const allTools = await getCollection('tools');
+const rankedTools = [...allTools].sort(
+  (a, b) => b.data.verdict_score - a.data.verdict_score || b.data.launch_date.getTime() - a.data.launch_date.getTime()
+);
+---
+
+<BaseLayout
+  title="MCP Launchpad — Hardware-Verified MCP Servers, CLI Agents & Local AI Tools"
+  description="Daily launch feed of MCP servers, CLI coding agents, UI linters, and local LLM utilities verified live on Windows 11 and Kaggle T4 x2 GPUs."
+  canonicalPath="/"
+  jsonLd={{
+    '@type': 'WebSite',
+    name: 'MCP Launchpad',
+    url: 'https://mcp-launchpad.pages.dev/',
+    description:
+      'Hardware-verified Product Hunt-style launchpad for MCP servers, CLI coding agents, UI linters, and local LLM tools.',
+  }}
+>
+  <div class="container">
+    <section class="hero-banner card">
+      <div class="hero-top">
+        <span class="badge-verified">VERIFIED LIVE</span>
+        <span class="pill">Windows Laptop &amp; Kaggle T4 x2</span>
+      </div>
+      <h1>Today's Verified AI Developer Launches</h1>
+      <p class="hero-sub">
+        Every tool on MCP Launchpad is executed live on real hardware—either a Windows 11 developer laptop or a
+        Kaggle Free GPU (T4 x2) instance—with reproducible <code>npx</code>/<code>uvx</code> install commands and
+        honest benchmark scores.
+      </p>
+      <div class="hero-actions">
+        <a href="/tools/" class="btn btn-primary">Search All Tools →</a>
+        <a href="/compare/" class="btn">Head-to-Head Benchmarks</a>
+      </div>
+    </section>
+
+    <section class="filter-bar" aria-label="Filter by category">
+      <button type="button" class="filter-pill active" data-filter="all">All ({rankedTools.length})</button>
+      {CATEGORY_LIST.map((cat) => {
+        const count = rankedTools.filter((t) => t.data.category === cat.slug).length;
+        return (
+          <button type="button" class="filter-pill" data-filter={cat.slug}>
+            {cat.shortLabel} ({count})
+          </button>
+        );
+      })}
+    </section>
+
+    <section aria-label="Daily Ranked Feed">
+      <div class="section-header">
+        <h2>Daily Launch Leaderboard</h2>
+        <a href="/tools/" class="view-all">Full Directory →</a>
+      </div>
+
+      {rankedTools.length > 0 ? (
+        <div id="daily-feed" class="launch-list">
+          {rankedTools.map((tool, idx) => (
+            <ToolLaunchCard tool={tool} rank={idx + 1} />
+          ))}
+        </div>
+      ) : (
+        <div class="card empty-state">
+          <p>No tools ingested yet. Add Markdown reviews to <code>src/content/tools/</code> to populate the feed.</p>
+        </div>
+      )}
+
+      <p id="empty-filter-msg" class="card empty-state" hidden>
+        No verified launches in this category yet. <a href="/tools/">Browse all tools</a>.
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .hero-banner {
+    padding: 2rem 1.75rem;
+    margin-bottom: 1.75rem;
+  }
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+  .hero-banner h1 {
+    margin: 0 0 0.65rem;
+    font-size: clamp(1.65rem, 3vw, 2.25rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+  .hero-sub {
+    margin: 0 0 1.25rem;
+    color: var(--text-secondary);
+    max-width: 68ch;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .filter-pill {
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .filter-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .filter-pill.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .section-header h2 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+  .view-all {
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .launch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .empty-state {
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--text-secondary);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const buttons = document.querySelectorAll('.filter-pill');
+    const cards = document.querySelectorAll('#daily-feed .launch-row');
+    const emptyMsg = document.getElementById('empty-filter-msg');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter');
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        let visible = 0;
+        cards.forEach((card) => {
+          const cat = card.getAttribute('data-category');
+          const show = filter === 'all' || cat === filter;
+          card.style.display = show ? '' : 'none';
+          if (show) visible++;
+        });
+
+        if (emptyMsg) emptyMsg.hidden = visible > 0 || cards.length === 0;
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,396 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import QuickSpecsBox from '../../components/QuickSpecsBox.astro';
+import { CATEGORIES } from '../../lib/categories';
+
+export async function getStaticPaths() {
+  const tools = await getCollection('tools');
+  return tools.map((tool) => ({
+    params: { slug: tool.id },
+    props: { tool },
+  }));
+}
+
+const { tool } = Astro.props;
+const { data, id } = tool;
+const { Content, headings } = await render(tool);
+const categoryMeta = CATEGORIES[data.category];
+
+const allTools = await getCollection('tools');
+const similarTools = allTools
+  .filter((t) => t.id !== id && t.data.category === data.category)
+  .sort((a, b) => b.data.verdict_score - a.data.verdict_score)
+  .slice(0, 4);
+
+const allComparisons = await getCollection('compare');
+const matchingComparisons = allComparisons.filter(
+  (c) => c.data.tool_a_slug === id || c.data.tool_b_slug === id
+);
+
+const ogImage =
+  data.screenshots.find((s) => s.includes('shot_3_output')) ??
+  data.screenshots[data.screenshots.length - 1] ??
+  '/favicon.svg';
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.pages.dev').replace(/\/$/, '');
+
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@type': 'SoftwareApplication',
+    name: data.tool_name,
+    description: data.description,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Windows, macOS, Linux',
+    url: data.repo_url,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: (data.verdict_score / 20).toFixed(1),
+      bestRating: '5',
+      worstRating: '1',
+      ratingCount: 1,
+    },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+      { '@type': 'ListItem', position: 2, name: categoryMeta.name, item: `${siteUrl}/category/${data.category}/` },
+      { '@type': 'ListItem', position: 3, name: data.tool_name, item: `${siteUrl}/tool/${id}/` },
+    ],
+  },
+];
+
+if (data.faqs.length > 0) {
+  jsonLd.push({
+    '@type': 'FAQPage',
+    mainEntity: data.faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  canonicalPath={`/tool/${id}/`}
+  ogImage={ogImage}
+  jsonLd={jsonLd}
+>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href={`/category/${data.category}/`}>{categoryMeta.name}</a>
+      <span>/</span>
+      <span>{data.tool_name}</span>
+    </nav>
+
+    <header class="tool-hero card">
+      <div class="hero-main">
+        <div class="hero-badges">
+          <span class="badge-verified">VERIFIED LIVE</span>
+          <a href={`/category/${data.category}/`} class="pill">{categoryMeta.name}</a>
+          <span class="pill">{data.license}</span>
+        </div>
+        <h1>{data.title}</h1>
+        <p class="hero-tagline">{data.tagline}</p>
+      </div>
+
+      <div class="hero-score">
+        <span class="score-label">Verdict Score</span>
+        <div class="score-big">{data.verdict_score}<span>/100</span></div>
+        <a href={data.repo_url} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+          GitHub Repo ↗
+        </a>
+      </div>
+    </header>
+
+    <QuickSpecsBox tool={tool} />
+
+    <div class="review-grid">
+      <article class="review-body card" data-pagefind-body>
+        {data.youtube_id && (
+          <section class="video-section">
+            <h2>Live Walkthrough</h2>
+            <div class="video-frame">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${data.youtube_id}`}
+                title={`${data.tool_name} walkthrough`}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+          </section>
+        )}
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        {data.screenshots.length > 0 && (
+          <section class="shots-section">
+            <h2>Verified Screenshots</h2>
+            <div class="shots-grid">
+              {data.screenshots.map((src, idx) => (
+                <figure class="shot-frame">
+                  <img src={src} alt={`${data.tool_name} screenshot ${idx + 1}`} loading="lazy" />
+                  <figcaption>Capture #{idx + 1} — {data.test_environment}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {data.faqs.length > 0 && (
+          <section class="faq-section">
+            <h2>Frequently Asked Questions</h2>
+            <div class="faq-list">
+              {data.faqs.map((faq) => (
+                <details class="faq-item" open>
+                  <summary>{faq.question}</summary>
+                  <p>{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+      </article>
+
+      <aside class="sticky-sidebar">
+        {tocHeadings.length > 0 && (
+          <div class="card sidebar-box">
+            <h3>Table of Contents</h3>
+            <ul class="toc-list">
+              {tocHeadings.map((h) => (
+                <li class={`toc-depth-${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div class="card sidebar-box">
+          <h3>Similar Verified Tools</h3>
+          {similarTools.length > 0 ? (
+            <ul class="related-list">
+              {similarTools.map((rel) => (
+                <li>
+                  <a href={`/tool/${rel.id}/`}>
+                    <span>{rel.data.tool_name}</span>
+                    <span class="score-pill">{rel.data.verdict_score}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="sidebar-muted">
+              More tools in <a href={`/category/${data.category}/`}>{categoryMeta.name} →</a>
+            </p>
+          )}
+        </div>
+
+        {matchingComparisons.length > 0 && (
+          <div class="card sidebar-box">
+            <h3>Head-to-Head Comparisons</h3>
+            <ul class="related-list">
+              {matchingComparisons.map((cmp) => (
+                <li>
+                  <a href={`/compare/${cmp.id}/`}>{cmp.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div class="adsense-slot" aria-label="Advertisement">
+          <span>AdSense / Sponsor Slot</span>
+          <small>Reserved 250px min-height for zero CLS</small>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .tool-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.65rem;
+    margin-bottom: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .tool-hero {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.7rem;
+  }
+  .tool-hero h1 {
+    margin: 0 0 0.45rem;
+    font-size: clamp(1.45rem, 2.5vw, 2rem);
+    line-height: 1.2;
+  }
+  .hero-tagline {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+  .hero-score {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    flex-shrink: 0;
+  }
+  @media (min-width: 768px) {
+    .hero-score {
+      align-items: center;
+      text-align: center;
+      min-width: 170px;
+    }
+  }
+  .score-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .score-big {
+    font-family: var(--font-mono);
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .score-big span {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+  .review-body {
+    padding: 1.65rem;
+  }
+  .video-section {
+    margin-bottom: 1.75rem;
+  }
+  .video-frame {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+  }
+  .video-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .shots-section,
+  .faq-section {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-hairline);
+  }
+  .shots-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .shot-frame {
+    margin: 0;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--bg-subtle);
+  }
+  .shot-frame figcaption {
+    padding: 0.55rem 0.85rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .faq-item {
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem 1rem;
+    background: var(--bg-subtle);
+  }
+  .faq-item summary {
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .faq-item p {
+    margin: 0.6rem 0 0;
+    color: var(--text-secondary);
+  }
+  .sidebar-box {
+    padding: 1.1rem;
+  }
+  .sidebar-box h3 {
+    margin: 0 0 0.75rem;
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+  .sidebar-muted {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+  .toc-list,
+  .related-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+  }
+  .toc-depth-3 {
+    padding-left: 0.85rem;
+    font-size: 0.82rem;
+  }
+  .related-list a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--text-primary);
+  }
+  .related-list a:hover {
+    color: var(--accent);
+  }
+</style>

@@ -1,0 +1,195 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const comparisons = await getCollection('compare');
+  return comparisons.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { data, id } = entry;
+const { Content } = await render(entry);
+
+const allTools = await getCollection('tools');
+const toolA = allTools.find((t) => t.id === data.tool_a_slug);
+const toolB = allTools.find((t) => t.id === data.tool_b_slug);
+
+const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.pages.dev').replace(/\/$/, '');
+
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+      { '@type': 'ListItem', position: 2, name: 'Comparisons', item: `${siteUrl}/compare/` },
+      { '@type': 'ListItem', position: 3, name: data.title, item: `${siteUrl}/compare/${id}/` },
+    ],
+  },
+];
+
+if (data.faqs.length > 0) {
+  jsonLd.push({
+    '@type': 'FAQPage',
+    mainEntity: data.faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  canonicalPath={`/compare/${id}/`}
+  jsonLd={jsonLd}
+>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/compare/">Comparisons</a>
+      <span>/</span>
+      <span>{data.title}</span>
+    </nav>
+
+    <header class="cmp-hero card">
+      <span class="badge-verified">Head-to-Head Benchmark</span>
+      <h1>{data.title}</h1>
+      <p class="cmp-summary">{data.winner_summary}</p>
+      <div class="cmp-links">
+        {toolA && (
+          <a href={`/tool/${toolA.id}/`} class="btn btn-sm">
+            {toolA.data.tool_name} ({toolA.data.verdict_score}/100) →
+          </a>
+        )}
+        {toolB && (
+          <a href={`/tool/${toolB.id}/`} class="btn btn-sm">
+            {toolB.data.tool_name} ({toolB.data.verdict_score}/100) →
+          </a>
+        )}
+      </div>
+    </header>
+
+    <div class="review-grid">
+      <article class="cmp-body card" data-pagefind-body>
+        <div class="prose">
+          <Content />
+        </div>
+
+        {data.faqs.length > 0 && (
+          <section class="faq-section">
+            <h2>Comparison FAQs</h2>
+            <div class="faq-list">
+              {data.faqs.map((faq) => (
+                <details class="faq-item" open>
+                  <summary>{faq.question}</summary>
+                  <p>{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+      </article>
+
+      <aside class="sticky-sidebar">
+        <div class="card sidebar-box">
+          <h3>Tools Compared</h3>
+          <ul class="cmp-side-list">
+            {toolA ? (
+              <li><a href={`/tool/${toolA.id}/`}>{toolA.data.tool_name} Review →</a></li>
+            ) : (
+              <li><code>{data.tool_a_slug}</code></li>
+            )}
+            {toolB ? (
+              <li><a href={`/tool/${toolB.id}/`}>{toolB.data.tool_name} Review →</a></li>
+            ) : (
+              <li><code>{data.tool_b_slug}</code></li>
+            )}
+          </ul>
+        </div>
+
+        <div class="adsense-slot" aria-label="Advertisement">
+          <span>AdSense / Sponsor Slot</span>
+          <small>Reserved 250px min-height for zero CLS</small>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .cmp-hero {
+    padding: 1.65rem;
+    margin-bottom: 1.25rem;
+  }
+  .cmp-hero h1 {
+    margin: 0.65rem 0 0.5rem;
+    font-size: clamp(1.45rem, 2.5vw, 2rem);
+    line-height: 1.2;
+  }
+  .cmp-summary {
+    margin: 0 0 1rem;
+    color: var(--text-secondary);
+    max-width: 70ch;
+  }
+  .cmp-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .cmp-body {
+    padding: 1.65rem;
+  }
+  .faq-section {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-hairline);
+  }
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .faq-item {
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem 1rem;
+    background: var(--bg-subtle);
+  }
+  .faq-item summary {
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .faq-item p {
+    margin: 0.6rem 0 0;
+    color: var(--text-secondary);
+  }
+  .sidebar-box {
+    padding: 1.1rem;
+  }
+  .sidebar-box h3 {
+    margin: 0 0 0.75rem;
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+  .cmp-side-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+</style>

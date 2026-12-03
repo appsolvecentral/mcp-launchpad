@@ -1,0 +1,131 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolLaunchCard from '../../components/ToolLaunchCard.astro';
+import { CATEGORY_LIST } from '../../lib/categories';
+
+export async function getStaticPaths() {
+  return CATEGORY_LIST.map((cat) => ({
+    params: { category: cat.slug },
+    props: { categoryMeta: cat },
+  }));
+}
+
+const { categoryMeta } = Astro.props;
+const tools = (await getCollection('tools', ({ data }) => data.category === categoryMeta.slug)).sort(
+  (a, b) => b.data.verdict_score - a.data.verdict_score
+);
+---
+
+<BaseLayout
+  title={`${categoryMeta.name} — Verified Launches & Benchmarks | MCP Launchpad`}
+  description={categoryMeta.description}
+  canonicalPath={`/category/${categoryMeta.slug}/`}
+  jsonLd={{
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://mcp-launchpad.pages.dev/' },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: categoryMeta.name,
+        item: `https://mcp-launchpad.pages.dev/category/${categoryMeta.slug}/`,
+      },
+    ],
+  }}
+>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/tools/">All Tools</a>
+      <span>/</span>
+      <span>{categoryMeta.name}</span>
+    </nav>
+
+    <header class="cat-hero card">
+      <span class="badge-verified">Category Hub</span>
+      <h1>{categoryMeta.name}</h1>
+      <p class="cat-tagline">{categoryMeta.tagline}</p>
+    </header>
+
+    <section class="cat-overview card">
+      <h2>Category Overview &amp; Verification Standard</h2>
+      {categoryMeta.overview.map((para) => (
+        <p>{para}</p>
+      ))}
+    </section>
+
+    <section class="cat-feed">
+      <div class="section-header">
+        <h2>Verified {categoryMeta.name} ({tools.length})</h2>
+        <a href="/tools/">Search All Categories →</a>
+      </div>
+
+      {tools.length > 0 ? (
+        <div class="launch-list">
+          {tools.map((tool, idx) => (
+            <ToolLaunchCard tool={tool} rank={idx + 1} />
+          ))}
+        </div>
+      ) : (
+        <div class="card empty-cat">
+          <p>
+            No verified tools published in <strong>{categoryMeta.name}</strong> yet. Explore <a href="/tools/">all tools</a>.
+          </p>
+        </div>
+      )}
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .cat-hero {
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .cat-hero h1 {
+    margin: 0.65rem 0 0.4rem;
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+  }
+  .cat-tagline {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+  .cat-overview {
+    padding: 1.65rem 1.75rem;
+    margin-bottom: 2rem;
+  }
+  .cat-overview h2 {
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+  }
+  .cat-overview p {
+    margin: 0 0 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+  .cat-overview p:last-child {
+    margin-bottom: 0;
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .section-header h2 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+  .launch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .empty-cat {
+    padding: 1.5rem;
+    color: var(--text-secondary);
+  }
+</style>

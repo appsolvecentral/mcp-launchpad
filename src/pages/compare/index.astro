@@ -1,0 +1,100 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const comparisons = (await getCollection('compare')).sort(
+  (a, b) => b.data.publish_date.getTime() - a.data.publish_date.getTime()
+);
+---
+
+<BaseLayout
+  title="Head-to-Head AI Tool Comparisons — MCP Launchpad"
+  description="Side-by-side benchmarks comparing MCP servers, CLI coding agents, UI linters, and local LLM utilities on real hardware."
+  canonicalPath="/compare/"
+  jsonLd={{
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://mcp-launchpad.pages.dev/' },
+      { '@type': 'ListItem', position: 2, name: 'Comparisons', item: 'https://mcp-launchpad.pages.dev/compare/' },
+    ],
+  }}
+>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span>Comparisons</span>
+    </nav>
+
+    <header class="hub-header">
+      <h1>Head-to-Head Comparisons</h1>
+      <p>Side-by-side 7-axis benchmarks and decision matrices for developer AI tools.</p>
+    </header>
+
+    {comparisons.length > 0 ? (
+      <div class="compare-grid">
+        {comparisons.map((cmp) => (
+          <a href={`/compare/${cmp.id}/`} class="card compare-card">
+            <span class="badge-verified">7-Axis Benchmark</span>
+            <h2>{cmp.data.title}</h2>
+            <p>{cmp.data.winner_summary}</p>
+            <span class="cmp-link">Read Full Comparison →</span>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div class="card empty-state">
+        <p>No comparisons published yet. Add comparison Markdown files to <code>src/content/compare/</code>.</p>
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .hub-header h1 {
+    margin: 0 0 0.45rem;
+    font-size: 1.9rem;
+  }
+  .hub-header p {
+    margin: 0 0 1.5rem;
+    color: var(--text-secondary);
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+  .compare-card {
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .compare-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-elevated);
+    text-decoration: none;
+  }
+  .compare-card h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: var(--text-primary);
+  }
+  .compare-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+  .cmp-link {
+    margin-top: auto;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .empty-state {
+    padding: 1.5rem;
+    color: var(--text-secondary);
+  }
+</style>

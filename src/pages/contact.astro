@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.pages.dev').replace(/\/$/, '');
+---
+
+<BaseLayout
+  title="Contact & Submit a Tool — MCP Launchpad"
+  description="Contact MCP Launchpad for editorial corrections, benchmark updates, tool verification submissions, or sponsorship inquiries."
+  canonicalPath="/contact/"
+  jsonLd={{
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+      { '@type': 'ListItem', position: 2, name: 'Contact', item: `${siteUrl}/contact/` },
+    ],
+  }}
+>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span>Contact</span>
+    </nav>
+
+    <div class="contact-layout">
+      <article class="trust-card card prose">
+        <h1>Contact MCP Launchpad</h1>
+        <p>
+          Have a newly released MCP server, CLI coding agent, or local LLM tool you want benchmarked live? Or need to
+          flag an outdated command or version correction? Reach our editorial team directly.
+        </p>
+
+        <h2>Editorial &amp; Correction Channels</h2>
+        <ul>
+          <li>
+            <strong>Tool Submissions &amp; Re-Benchmarks:</strong>{' '}
+            <code>editorial@mcp-launchpad.pages.dev</code>
+          </li>
+          <li>
+            <strong>Corrections &amp; Press / Sponsorships:</strong>{' '}
+            <code>hello@mcp-launchpad.pages.dev</code>
+          </li>
+        </ul>
+
+        <h2>What to Include in a Tool Submission</h2>
+        <p>
+          Include your public repository URL, open-source license, reproducible <code>npx</code> / <code>uvx</code>
+          command, sanitized <code>mcp_config.json</code>, and whether GPU acceleration is required.
+        </p>
+      </article>
+
+      <section class="form-card card" aria-label="Static Contact Form">
+        <h2>Send a Quick Inquiry</h2>
+        <p class="form-note">
+          Prepare a formatted message below to open in your email client or copy directly for submission.
+        </p>
+        <form id="static-contact-form" class="contact-form">
+          <label>
+            <span>Name or Handle</span>
+            <input type="text" name="name" required placeholder="e.g. Alex Rivera (@arivera)" />
+          </label>
+          <label>
+            <span>Email Address</span>
+            <input type="email" name="email" required placeholder="you@domain.com" />
+          </label>
+          <label>
+            <span>Inquiry Type</span>
+            <select name="topic">
+              <option value="Tool Verification Request">Tool Verification Request</option>
+              <option value="Benchmark / Review Correction">Benchmark / Review Correction</option>
+              <option value="Sponsorship / Advertising">Sponsorship / Advertising</option>
+              <option value="General Question">General Question</option>
+            </select>
+          </label>
+          <label>
+            <span>Repository URL &amp; Details</span>
+            <textarea name="message" rows="4" required placeholder="Share repo URL, install command, and notes..."></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Compose Email Inquiry →</button>
+          <p id="form-status" class="form-status" hidden></p>
+        </form>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const form = document.getElementById('static-contact-form');
+    const status = document.getElementById('form-status');
+    if (!form) return;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const name = String(fd.get('name') || '').trim();
+      const email = String(fd.get('email') || '').trim();
+      const topic = String(fd.get('topic') || 'Inquiry').trim();
+      const message = String(fd.get('message') || '').trim();
+
+      const subject = encodeURIComponent(`[MCP Launchpad] ${topic} — ${name}`);
+      const body = encodeURIComponent(`From: ${name} (${email})\nTopic: ${topic}\n\n${message}`);
+      window.location.href = `mailto:editorial@mcp-launchpad.pages.dev?subject=${subject}&body=${body}`;
+      if (status) {
+        status.textContent = 'Opening your email client with the formatted inquiry...';
+        status.hidden = false;
+      }
+    });
+  })();
+</script>
+
+<style>
+  .contact-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  @media (min-width: 860px) {
+    .contact-layout {
+      grid-template-columns: 1.1fr 1fr;
+      align-items: start;
+    }
+  }
+  .trust-card,
+  .form-card {
+    padding: 1.75rem;
+  }
+  .trust-card h1,
+  .form-card h2 {
+    margin-top: 0;
+  }
+  .form-note {
+    margin: 0 0 1.1rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .contact-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .contact-form input,
+  .contact-form select,
+  .contact-form textarea {
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+  .contact-form input:focus,
+  .contact-form select:focus,
+  .contact-form textarea:focus {
+    outline: 2px solid var(--accent);
+    border-color: var(--accent);
+  }
+  .form-status {
+    margin: 0.25rem 0 0;
+    font-size: 0.86rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+</style>

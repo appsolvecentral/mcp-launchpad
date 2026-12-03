@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.pages.dev').replace(/\/$/, '');
+---
+
+<BaseLayout
+  title="Editorial Policy & Verdict Score Rubric — MCP Launchpad"
+  description="Our zero-paid-ranking rule, 100-point Verdict Score rubric across setup friction, reproducibility, hardware footprint, and documentation accuracy, plus our correction policy."
+  canonicalPath="/editorial-policy/"
+  jsonLd={{
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+      { '@type': 'ListItem', position: 2, name: 'Editorial Policy', item: `${siteUrl}/editorial-policy/` },
+    ],
+  }}
+>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span>Editorial Policy</span>
+    </nav>
+
+    <article class="trust-card card prose">
+      <h1>Editorial Policy &amp; Verdict Score Methodology</h1>
+      <p>
+        Trust is the core asset of <strong>MCP Launchpad</strong>. Every benchmark, review, and comparison published on
+        this site is produced through direct hands-on execution—never scraped marketing blurbs or automated LLM rewrites.
+      </p>
+
+      <h2>Zero-Paid-Ranking Rule</h2>
+      <p>
+        Vendors, maintainers, and sponsors <strong>cannot buy</strong> placement in our daily leaderboard, boost a
+        Verdict Score, or remove verified limitations from a review. Any sponsored advertisement or Google AdSense unit
+        is visually separated from editorial rankings and clearly labeled.
+      </p>
+
+      <h2>How Verdict Scores (0–100) Are Calculated</h2>
+      <p>Every tool is evaluated across four weighted engineering criteria totaling 100 points:</p>
+      <ul>
+        <li>
+          <strong>Setup Friction (25 pts):</strong> Does <code>npx</code>, <code>uvx</code>, or the package binary install
+          and boot cleanly on a fresh Windows/Linux environment without undocumented manual patching?
+        </li>
+        <li>
+          <strong>Reproducibility &amp; Reliability (30 pts):</strong> Do test suites pass, do CLI flags behave
+          predictably, and does the MCP server return deterministic, schema-valid JSON-RPC responses?
+        </li>
+        <li>
+          <strong>Hardware Footprint &amp; Speed (25 pts):</strong> How much RAM, VRAM, CPU, or cold-start latency does
+          the tool consume relative to its utility? Zero-dependency offline tools earn strong efficiency marks.
+        </li>
+        <li>
+          <strong>Documentation &amp; Maintenance Accuracy (20 pts):</strong> Do the documented flags, config schemas,
+          and license declarations match actual runtime behavior?
+        </li>
+      </ul>
+
+      <h2>Correction &amp; Re-Benchmark Policy</h2>
+      <p>
+        Developer tooling ships fast. If an upstream release fixes a bug, Windows path issue, or performance bottleneck
+        noted in one of our reviews, maintainers or readers can submit reproducible commit or release notes via our
+        <a href="/contact/">Contact page</a>. Verified updates are appended with a dated changelog note and updated
+        Verdict Score.
+      </p>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .trust-card {
+    padding: 2rem;
+    max-width: 820px;
+  }
+  .trust-card h1 {
+    margin-top: 0;
+  }
+</style>

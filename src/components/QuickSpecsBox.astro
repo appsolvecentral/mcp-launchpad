@@ -1,0 +1,120 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORIES } from '../lib/categories';
+
+interface Props {
+  tool: CollectionEntry<'tools'>;
+}
+
+const { tool } = Astro.props;
+const { data } = tool;
+const categoryMeta = CATEGORIES[data.category];
+const formattedDate = data.launch_date.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
+---
+
+<section class="quick-specs card" aria-label="Quick Specifications and Install">
+  <div class="specs-grid">
+    <div class="spec-item">
+      <span class="spec-label">Category</span>
+      <a href={`/category/${data.category}/`} class="spec-value">{categoryMeta.name}</a>
+    </div>
+    <div class="spec-item">
+      <span class="spec-label">License</span>
+      <span class="spec-value">{data.license}</span>
+    </div>
+    <div class="spec-item">
+      <span class="spec-label">Test Environment</span>
+      <span class="spec-value">{data.test_environment}</span>
+    </div>
+    <div class="spec-item">
+      <span class="spec-label">Verified Date</span>
+      <span class="spec-value">{formattedDate}</span>
+    </div>
+    <div class="spec-item">
+      <span class="spec-label">Verdict Score</span>
+      <span class="spec-value score-text">{data.verdict_score}/100</span>
+    </div>
+    <div class="spec-item">
+      <span class="spec-label">Supported Clients</span>
+      <span class="spec-value">{data.supported_clients.join(', ') || 'Universal CLI'}</span>
+    </div>
+  </div>
+
+  <div class="install-bar">
+    <div class="install-header">
+      <span class="install-title">Verified Install / Launch Command</span>
+      <button
+        type="button"
+        class="btn btn-sm copy-trigger"
+        data-copy-text={data.install_cmd}
+      >
+        Copy Command
+      </button>
+    </div>
+    <pre class="install-pre"><code>{data.install_cmd}</code></pre>
+  </div>
+</section>
+
+<style>
+  .quick-specs {
+    overflow: hidden;
+  }
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 1px;
+    background: var(--border-hairline);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .spec-item {
+    background: var(--bg-card);
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .spec-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+  .spec-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .score-text {
+    font-family: var(--font-mono);
+    color: var(--accent);
+  }
+  .install-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.55rem 1rem;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .install-title {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+  .install-pre {
+    margin: 0;
+    padding: 0.95rem 1rem;
+    background: var(--bg-code);
+    color: #10b981;
+    font-size: 0.88rem;
+    overflow-x: auto;
+  }
+</style>

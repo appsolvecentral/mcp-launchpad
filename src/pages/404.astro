@@ -1,0 +1,94 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLaunchCard from '../components/ToolLaunchCard.astro';
+
+const topTools = (await getCollection('tools'))
+  .sort((a, b) => b.data.verdict_score - a.data.verdict_score)
+  .slice(0, 5);
+
+const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.pages.dev').replace(/\/$/, '');
+---
+
+<BaseLayout
+  title="404 Not Found — MCP Launchpad"
+  description="The page you requested could not be found. Search all verified MCP servers and CLI coding agents or explore our top 5 launches."
+  canonicalPath="/404/"
+  jsonLd={{
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+      { '@type': 'ListItem', position: 2, name: '404', item: `${siteUrl}/404/` },
+    ],
+  }}
+>
+  <div class="container">
+    <section class="nf-card card">
+      <span class="pill">HTTP 404</span>
+      <h1>Route Not Found</h1>
+      <p>
+        That URL doesn't exist or has moved. Search our verified directory below or jump straight into our top 5
+        highest-scoring launches.
+      </p>
+      <div id="pagefind-404"></div>
+      <div class="nf-actions">
+        <a href="/" class="btn btn-primary">Today's Launches →</a>
+        <a href="/tools/" class="btn">All Verified Tools</a>
+      </div>
+    </section>
+
+    {topTools.length > 0 && (
+      <section class="top-tools">
+        <h2>Top 5 Highest-Scoring Verified Tools</h2>
+        <div class="launch-list">
+          {topTools.map((tool, idx) => (
+            <ToolLaunchCard tool={tool} rank={idx + 1} />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.PagefindUI) {
+      new window.PagefindUI({
+        element: '#pagefind-404',
+        showSubResults: true,
+        showImages: false,
+      });
+    }
+  });
+</script>
+
+<style>
+  .nf-card {
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+  .nf-card h1 {
+    margin: 0.75rem 0 0.5rem;
+    font-size: 2rem;
+  }
+  .nf-card p {
+    margin: 0 0 1.25rem;
+    color: var(--text-secondary);
+    max-width: 60ch;
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .top-tools h2 {
+    margin: 0 0 1rem;
+    font-size: 1.3rem;
+  }
+  .launch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+</style>

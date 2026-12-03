@@ -1,0 +1,135 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolLaunchCard from '../../components/ToolLaunchCard.astro';
+
+const allTools = (await getCollection('tools')).sort(
+  (a, b) => b.data.verdict_score - a.data.verdict_score
+);
+---
+
+<BaseLayout
+  title="All Verified AI Dev Tools — MCP Launchpad"
+  description="Search every hardware-verified MCP server, CLI coding agent, UI linter, and local LLM utility with instant Pagefind search and sorting."
+  canonicalPath="/tools/"
+  jsonLd={{
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://mcp-launchpad.pages.dev/' },
+      { '@type': 'ListItem', position: 2, name: 'All Tools', item: 'https://mcp-launchpad.pages.dev/tools/' },
+    ],
+  }}
+>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span>All Tools</span>
+    </nav>
+
+    <header class="dir-header">
+      <h1>All Verified Developer Tools</h1>
+      <p>Instant full-text search across tools, CLI flags, licenses, and hardware benchmarks.</p>
+    </header>
+
+    <section class="search-panel card">
+      <div id="search"></div>
+    </section>
+
+    <section class="sort-controls">
+      <span class="sort-label">Sort by:</span>
+      <button type="button" class="btn btn-sm sort-btn active" data-sort="score">Verdict Score</button>
+      <button type="button" class="btn btn-sm sort-btn" data-sort="newest">Newest</button>
+    </section>
+
+    {allTools.length > 0 ? (
+      <div id="directory-list" class="launch-list">
+        {allTools.map((tool) => (
+          <ToolLaunchCard tool={tool} />
+        ))}
+      </div>
+    ) : (
+      <div class="card empty-state">
+        <p>No tools published yet. Add Markdown reviews to <code>src/content/tools/</code>.</p>
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<script src="/pagefind/pagefind-ui.js" is:inline></script>
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.PagefindUI) {
+      new window.PagefindUI({
+        element: '#search',
+        showSubResults: true,
+        showImages: false,
+      });
+    }
+
+    const list = document.getElementById('directory-list');
+    const buttons = document.querySelectorAll('.sort-btn');
+    if (!list) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-sort');
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const items = Array.from(list.querySelectorAll('.launch-row'));
+        items.sort((a, b) => {
+          if (mode === 'newest') {
+            return Date.parse(b.getAttribute('data-date') || '0') - Date.parse(a.getAttribute('data-date') || '0');
+          }
+          return Number(b.getAttribute('data-score') || '0') - Number(a.getAttribute('data-score') || '0');
+        });
+        items.forEach((el) => list.appendChild(el));
+      });
+    });
+  });
+</script>
+
+<style>
+  .dir-header h1 {
+    margin: 0 0 0.45rem;
+    font-size: 1.9rem;
+    letter-spacing: -0.02em;
+  }
+  .dir-header p {
+    margin: 0 0 1.4rem;
+    color: var(--text-secondary);
+  }
+  .search-panel {
+    padding: 1.15rem;
+    margin-bottom: 1.5rem;
+  }
+  .sort-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.15rem;
+  }
+  .sort-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .sort-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  .launch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .empty-state {
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--text-secondary);
+  }
+</style>

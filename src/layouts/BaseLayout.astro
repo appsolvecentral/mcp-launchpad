@@ -1,0 +1,410 @@
+---
+import '../styles/global.css';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogImage = '/favicon.svg',
+  jsonLd,
+} = Astro.props;
+
+const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.pages.dev').replace(/\/$/, '');
+const rawPath = canonicalPath ?? Astro.url.pathname;
+const normalizedPath = rawPath === '/' ? '/' : rawPath.endsWith('/') ? rawPath : `${rawPath}/`;
+const canonicalUrl = `${siteUrl}${normalizedPath.startsWith('/') ? normalizedPath : `/${normalizedPath}`}`;
+const resolvedOgImage = ogImage.startsWith('http')
+  ? ogImage
+  : `${siteUrl}${ogImage.startsWith('/') ? ogImage : `/${ogImage}`}`;
+
+const jsonLdPayload = jsonLd
+  ? Array.isArray(jsonLd)
+    ? { '@context': 'https://schema.org', '@graph': jsonLd }
+    : { '@context': 'https://schema.org', ...jsonLd }
+  : null;
+
+const currentPath = Astro.url.pathname;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="MCP Launchpad RSS Feed" href="/rss.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="MCP Launchpad" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={resolvedOgImage} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={resolvedOgImage} />
+
+    {jsonLdPayload && (
+      <script type="application/ld+json" data-cfasync="false" set:html={JSON.stringify(jsonLdPayload)} />
+    )}
+
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem('mcp-launchpad-theme');
+          if (saved === 'dark' || saved === 'light') {
+            document.documentElement.setAttribute('data-theme', saved);
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand">
+          <span class="brand-mark" aria-hidden="true">&gt;_</span>
+          <span class="brand-text">
+            <strong>MCP Launchpad</strong>
+            <span class="badge-verified">LIVE VERIFIED</span>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Primary Navigation">
+          <a href="/" class:list={[{ active: currentPath === '/' }]}>Today's Launches</a>
+          <a href="/tools/" class:list={[{ active: currentPath.startsWith('/tools') }]}>All Tools</a>
+          <a href="/compare/" class:list={[{ active: currentPath.startsWith('/compare') }]}>Comparisons</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            id="open-search-modal"
+            type="button"
+            class="btn btn-sm"
+            aria-label="Search tools"
+          >
+            Search <kbd class="kbd-hint">/</kbd>
+          </button>
+          <button
+            id="theme-toggle"
+            type="button"
+            class="btn btn-sm"
+            aria-label="Toggle light or dark mode"
+          >
+            <span class="theme-icon-light" aria-hidden="true">☀️</span>
+            <span class="theme-icon-dark" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <strong>&gt;_ MCP Launchpad</strong>
+          <p>Hardware-verified MCP servers, CLI coding agents, and local AI utilities.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer Navigation">
+          <a href="/about/">About</a>
+          <a href="/editorial-policy/">Editorial Policy</a>
+          <a href="/privacy-policy/">Privacy Policy</a>
+          <a href="/terms/">Terms</a>
+          <a href="/contact/">Contact</a>
+          <a href="/rss.xml">RSS Feed</a>
+        </nav>
+      </div>
+      <div class="container footer-copy">
+        <span>© {year} MCP Launchpad. Static build on Cloudflare Pages.</span>
+      </div>
+    </footer>
+
+    <!-- Pagefind Search Modal -->
+    <dialog id="search-modal" class="search-dialog card" aria-label="Search MCP Launchpad">
+      <div class="search-dialog-head">
+        <strong>Search Verified Tools</strong>
+        <button id="close-search-modal" type="button" class="btn btn-sm">Esc</button>
+      </div>
+      <div id="modal-pagefind"></div>
+    </dialog>
+
+    <div id="copy-toast" class="copy-toast" role="status" aria-live="polite">Copied!</div>
+
+    <style>
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--border-hairline);
+      }
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 62px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        color: var(--text-primary);
+        text-decoration: none;
+      }
+      .brand:hover {
+        text-decoration: none;
+      }
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: #111827;
+        color: #10b981;
+        font-family: var(--font-mono);
+        font-weight: 800;
+        font-size: 0.92rem;
+        border: 1px solid var(--accent-border);
+      }
+      .brand-text {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .brand-text strong {
+        font-size: 0.98rem;
+        letter-spacing: -0.01em;
+      }
+      .main-nav {
+        display: none;
+        align-items: center;
+        gap: 1.25rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+      @media (min-width: 768px) {
+        .main-nav {
+          display: flex;
+        }
+      }
+      .main-nav a {
+        color: var(--text-secondary);
+      }
+      .main-nav a:hover,
+      .main-nav a.active {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .kbd-hint {
+        font-size: 0.72rem;
+        padding: 0.05rem 0.35rem;
+        border-radius: 4px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
+      }
+      [data-theme='dark'] .theme-icon-light {
+        display: inline;
+      }
+      [data-theme='dark'] .theme-icon-dark {
+        display: none;
+      }
+      :root:not([data-theme='dark']) .theme-icon-light {
+        display: none;
+      }
+      :root:not([data-theme='dark']) .theme-icon-dark {
+        display: inline;
+      }
+      .site-footer {
+        border-top: 1px solid var(--border-hairline);
+        background: var(--bg-card);
+        padding: 2.25rem 0 1.5rem;
+        margin-top: auto;
+      }
+      .footer-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+      @media (min-width: 768px) {
+        .footer-inner {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+      .footer-brand p {
+        margin: 0.35rem 0 0;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-size: 0.86rem;
+      }
+      .footer-links a {
+        color: var(--text-secondary);
+      }
+      .footer-links a:hover {
+        color: var(--accent);
+      }
+      .footer-copy {
+        margin-top: 1.25rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-hairline);
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+      .search-dialog {
+        width: min(640px, 92vw);
+        padding: 1.25rem;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-card);
+        color: var(--text-primary);
+      }
+      .search-dialog::backdrop {
+        background: rgba(17, 24, 39, 0.55);
+      }
+      .search-dialog-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.9rem;
+      }
+    </style>
+
+    <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+    <script src="/pagefind/pagefind-ui.js" is:inline></script>
+    <script is:inline>
+      (function () {
+        // Theme toggle
+        const themeBtn = document.getElementById('theme-toggle');
+        if (themeBtn) {
+          themeBtn.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            try {
+              localStorage.setItem('mcp-launchpad-theme', next);
+            } catch (e) {}
+          });
+        }
+
+        // Toast + copy buttons
+        const toast = document.getElementById('copy-toast');
+        let timer;
+        function showToast(msg) {
+          if (!toast) return;
+          toast.textContent = msg;
+          toast.classList.add('show');
+          clearTimeout(timer);
+          timer = setTimeout(() => toast.classList.remove('show'), 1800);
+        }
+
+        document.addEventListener('click', async (event) => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const btn = target.closest('.copy-trigger');
+          if (!btn) return;
+          const text = btn.getAttribute('data-copy-text');
+          if (!text) return;
+          try {
+            await navigator.clipboard.writeText(text);
+            const orig = btn.textContent;
+            btn.textContent = 'Copied!';
+            showToast('Copied!');
+            setTimeout(() => {
+              btn.textContent = orig;
+            }, 1500);
+          } catch (e) {
+            showToast('Copy failed');
+          }
+        });
+
+        // Add copy buttons to markdown <pre> blocks
+        document.querySelectorAll('.prose pre').forEach((pre) => {
+          if (pre.parentElement && pre.parentElement.classList.contains('code-block-wrap')) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'code-block-wrap';
+          pre.parentNode?.insertBefore(wrap, pre);
+          wrap.appendChild(pre);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'code-copy-btn copy-trigger';
+          btn.textContent = 'Copy';
+          btn.setAttribute('data-copy-text', pre.textContent || '');
+          wrap.appendChild(btn);
+        });
+
+        // Search modal
+        const modal = document.getElementById('search-modal');
+        const openBtn = document.getElementById('open-search-modal');
+        const closeBtn = document.getElementById('close-search-modal');
+        let pfInit = false;
+
+        function openSearch() {
+          if (!modal) return;
+          modal.showModal();
+          if (!pfInit && window.PagefindUI) {
+            new window.PagefindUI({
+              element: '#modal-pagefind',
+              showSubResults: true,
+              showImages: false,
+            });
+            pfInit = true;
+          }
+          setTimeout(() => {
+            const input = modal.querySelector('input');
+            if (input) input.focus();
+          }, 50);
+        }
+
+        if (openBtn) openBtn.addEventListener('click', openSearch);
+        if (closeBtn && modal) closeBtn.addEventListener('click', () => modal.close());
+
+        document.addEventListener('keydown', (e) => {
+          if (
+            e.key === '/' &&
+            document.activeElement &&
+            !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)
+          ) {
+            e.preventDefault();
+            openSearch();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

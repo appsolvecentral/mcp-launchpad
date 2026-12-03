@@ -400,27 +400,57 @@ kbd {
   box-shadow: var(--shadow-card);
 }
 
+/* Pagefind UI Theme Overrides */
+html .pagefind-ui {
+  --pagefind-ui-scale: 0.95;
+  --pagefind-ui-primary: var(--accent);
+  --pagefind-ui-text: var(--text-primary);
+  --pagefind-ui-background: var(--bg-canvas);
+  --pagefind-ui-border: var(--border-strong);
+  --pagefind-ui-tag: var(--bg-subtle);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 8px;
+  --pagefind-ui-font: var(--font-sans);
+}
+
+html[data-theme='dark'] .pagefind-ui__search-input,
+html[data-theme='dark'] .pagefind-ui__search-clear {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+html[data-theme='dark'] .pagefind-ui__result-link,
+html[data-theme='dark'] .pagefind-ui__result-excerpt,
+html[data-theme='dark'] .pagefind-ui__message {
+  color: var(--text-primary);
+}
+
+html[data-theme='dark'] .pagefind-ui__result-excerpt mark {
+  background-color: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
 /* Toast */
 .copy-toast {
   position: fixed;
   bottom: 1.5rem;
-  right: 1.5rem;
+  left: 50%;
   background: #111827;
   color: #ffffff;
   border: 1px solid var(--accent);
-  padding: 0.6rem 1rem;
+  padding: 0.6rem 1.15rem;
   border-radius: var(--radius-sm);
   font-size: 0.85rem;
   font-weight: 600;
   box-shadow: var(--shadow-elevated);
   opacity: 0;
   pointer-events: none;
-  transform: translateY(8px);
+  transform: translate(-50%, 8px);
   transition: opacity 0.2s ease, transform 0.2s ease;
   z-index: 120;
 }
 
 .copy-toast.show {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate(-50%, 0);
 }

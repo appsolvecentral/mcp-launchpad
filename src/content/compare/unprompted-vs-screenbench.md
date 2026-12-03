@@ -27,7 +27,7 @@ Both [`mocasus/unprompted`](/tool/unprompted/) (`v3.2.0`) and `xintu1314/screenb
 
 | Benchmark Axis | `mocasus/unprompted` (`v3.2.0`) | `xintu1314/screenbench` (`v0.2.5`) |
 | :--- | :--- | :--- |
-| **1. Core Layer** | Deterministic anti-slop linter (`40` rules `U-01`–`U-40`), `fix`, WCAG 2.2 solver | Multi-screen mobile UI design library + local visual canvas (`:4310`) |
+| **1. Core Layer** | Deterministic anti-slop linter (`40` guidelines; `25` automated CLI audit rules), `fix`, WCAG 2.2 solver | Multi-screen mobile UI design library + local visual canvas (`:4310`) |
 | **2. Runtime & Dependencies** | `Node.js >= 20`, **0 external npm dependencies** | `Node.js >= 20`, **4 runtime dependencies** (`128` npm packages installed) |
 | **3. Hardware Footprint** | Lightweight Windows/Linux CPU only (`< 4s` full test run) | Lightweight Windows/Linux CPU only (`401ms` style load; no GPU needed) |
 | **4. Setup & Agent Targets** | `npx --yes github:mocasus/unprompted mcp`; `18` CLI `--agents` flags | `npm i -g screenbench`; `screenbench setup` configures `5` agents |

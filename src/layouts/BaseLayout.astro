@@ -14,7 +14,7 @@ const {
   title,
   description,
   canonicalPath,
-  ogImage = '/favicon.svg',
+  ogImage = '/og-default.png',
   noindex = false,
   jsonLd,
 } = Astro.props;
@@ -46,6 +46,7 @@ const year = new Date().getFullYear();
     <meta name="description" content={description} />
     <meta name="google-site-verification" content="TuJ1BxN--c7yX2uBJcSZxkhaNvlRSaeilmLCbGKvVoM" />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="MCP Launchpad RSS Feed" href="/rss.xml" />
     {noindex && <meta name="robots" content="noindex, follow" />}
@@ -116,8 +117,34 @@ const year = new Date().getFullYear();
             <span class="theme-icon-light" aria-hidden="true">☀️</span>
             <span class="theme-icon-dark" aria-hidden="true">🌙</span>
           </button>
+          <button
+            id="mobile-nav-toggle"
+            type="button"
+            class="btn btn-sm mobile-menu-btn"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+          >
+            ☰
+          </button>
         </div>
       </div>
+
+      <nav id="mobile-nav-drawer" class="mobile-drawer" aria-label="Mobile Navigation" hidden>
+        <div class="container mobile-drawer-inner">
+          <a href="/" class:list={[{ active: currentPath === '/' }]}>Today's Launches</a>
+          <a href="/tools/" class:list={[{ active: currentPath.startsWith('/tools') }]}>All Tools Directory</a>
+          <a href="/compare/" class:list={[{ active: currentPath.startsWith('/compare') }]}>Head-to-Head Comparisons</a>
+          <div class="mobile-drawer-cats">
+            <span>Categories:</span>
+            <a href="/category/mcp-servers/">MCP Servers</a>
+            <a href="/category/cli-coding-agents/">CLI Agents</a>
+            <a href="/category/ui-linters/">UI Linters</a>
+            <a href="/category/local-llm-tools/">Local LLMs</a>
+            <a href="/category/dev-workflows/">Dev Workflows</a>
+          </div>
+        </div>
+      </nav>
     </header>
 
     <main class="main-content">
@@ -140,7 +167,7 @@ const year = new Date().getFullYear();
         </nav>
       </div>
       <div class="container footer-copy">
-        <span>© {year} MCP Launchpad. Static build on Cloudflare Pages.</span>
+        <span>© {year} MCP Launchpad. Pure static build on Cloudflare Workers.</span>
       </div>
     </footer>
 
@@ -198,23 +225,73 @@ const year = new Date().getFullYear();
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        flex-wrap: wrap;
+        white-space: nowrap;
       }
       .brand-text strong {
         font-size: 0.98rem;
         letter-spacing: -0.01em;
       }
+      @media (max-width: 520px) {
+        .brand-text .badge-verified {
+          display: none;
+        }
+        .kbd-hint {
+          display: none;
+        }
+      }
       .main-nav {
         display: none;
         align-items: center;
-        gap: 1.25rem;
+        gap: 1.15rem;
         font-size: 0.9rem;
         font-weight: 500;
+        white-space: nowrap;
       }
       @media (min-width: 768px) {
         .main-nav {
           display: flex;
         }
+        .mobile-menu-btn,
+        .mobile-drawer {
+          display: none !important;
+        }
+      }
+      .mobile-drawer {
+        border-top: 1px solid var(--border-hairline);
+        background: var(--bg-card);
+        padding: 0.85rem 0 1.1rem;
+      }
+      .mobile-drawer-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+      }
+      .mobile-drawer-inner > a {
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: var(--text-primary);
+        padding: 0.35rem 0;
+      }
+      .mobile-drawer-inner > a.active {
+        color: var(--accent);
+      }
+      .mobile-drawer-cats {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        margin-top: 0.35rem;
+        padding-top: 0.65rem;
+        border-top: 1px solid var(--border-hairline);
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+      .mobile-drawer-cats a {
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
+        color: var(--text-secondary);
       }
       .main-nav a {
         color: var(--text-secondary);
@@ -411,6 +488,60 @@ const year = new Date().getFullYear();
           pre.parentNode?.insertBefore(wrapper, pre);
           wrapper.appendChild(header);
           wrapper.appendChild(pre);
+        });
+
+        // Mobile drawer toggle
+        const mobileBtn = document.getElementById('mobile-nav-toggle');
+        const mobileDrawer = document.getElementById('mobile-nav-drawer');
+        if (mobileBtn && mobileDrawer) {
+          mobileBtn.addEventListener('click', () => {
+            const isHidden = mobileDrawer.hasAttribute('hidden');
+            if (isHidden) {
+              mobileDrawer.removeAttribute('hidden');
+              mobileBtn.setAttribute('aria-expanded', 'true');
+            } else {
+              mobileDrawer.setAttribute('hidden', '');
+              mobileBtn.setAttribute('aria-expanded', 'false');
+            }
+          });
+        }
+
+        // Wrap .prose tables in horizontal scroll wrapper to prevent mobile overflow
+        document.querySelectorAll('.prose table').forEach((table) => {
+          if (table.parentElement && table.parentElement.classList.contains('table-scroll-wrap')) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'table-scroll-wrap';
+          table.parentNode?.insertBefore(wrap, table);
+          wrap.appendChild(table);
+        });
+
+        // Promote inline article images + italic captions into semantic <figure>/<figcaption>
+        document.querySelectorAll('article .prose p').forEach((p) => {
+          const img = p.querySelector(':scope > img');
+          if (!img) return;
+          const emInSameP = p.querySelector(':scope > em');
+          const nextP = p.nextElementSibling;
+          const emInNextP =
+            !emInSameP &&
+            nextP &&
+            nextP.tagName === 'P' &&
+            nextP.children.length === 1 &&
+            nextP.firstElementChild?.tagName === 'EM'
+              ? nextP.firstElementChild
+              : null;
+
+          const figure = document.createElement('figure');
+          figure.className = 'article-figure';
+          figure.appendChild(img);
+
+          const captionEl = emInSameP || emInNextP;
+          if (captionEl) {
+            const figcap = document.createElement('figcaption');
+            figcap.innerHTML = captionEl.innerHTML;
+            figure.appendChild(figcap);
+            if (emInNextP && nextP) nextP.remove();
+          }
+          p.replaceWith(figure);
         });
 
         // Search modal

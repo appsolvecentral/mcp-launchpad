@@ -35,11 +35,23 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
         <ul>
           <li>
             <strong>Tool Submissions &amp; Re-Benchmarks:</strong>{' '}
-            <code>editorial@mcp-launchpad.pages.dev</code>
+            <a
+              href="https://github.com/appsolvecentral/mcp-launchpad/issues/new?title=Tool+Submission%3A+"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open a GitHub Verification Issue ↗
+            </a>
           </li>
           <li>
             <strong>Corrections &amp; Press / Sponsorships:</strong>{' '}
-            <code>hello@mcp-launchpad.pages.dev</code>
+            <a
+              href="https://github.com/appsolvecentral/mcp-launchpad/issues/new?title=Correction+or+Inquiry%3A+"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Submit via GitHub Issues ↗
+            </a>
           </li>
         </ul>
 
@@ -77,7 +89,7 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
             <span>Repository URL &amp; Details</span>
             <textarea name="message" rows="4" required placeholder="Share repo URL, install command, and notes..."></textarea>
           </label>
-          <button type="submit" class="btn btn-primary">Compose Email Inquiry →</button>
+          <button type="submit" class="btn btn-primary">Copy &amp; Submit on GitHub →</button>
           <p id="form-status" class="form-status" hidden></p>
         </form>
       </section>
@@ -91,7 +103,7 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
     const status = document.getElementById('form-status');
     if (!form) return;
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(form);
       const name = String(fd.get('name') || '').trim();
@@ -99,11 +111,20 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
       const topic = String(fd.get('topic') || 'Inquiry').trim();
       const message = String(fd.get('message') || '').trim();
 
-      const subject = encodeURIComponent(`[MCP Launchpad] ${topic} — ${name}`);
-      const body = encodeURIComponent(`From: ${name} (${email})\nTopic: ${topic}\n\n${message}`);
-      window.location.href = `mailto:editorial@mcp-launchpad.pages.dev?subject=${subject}&body=${body}`;
+      const formatted = `**From:** ${name} (${email})\n**Topic:** ${topic}\n\n${message}`;
+      try {
+        await navigator.clipboard.writeText(formatted);
+      } catch (err) {}
+
+      const title = encodeURIComponent(`[${topic}] ${name}`);
+      const body = encodeURIComponent(formatted);
+      window.open(
+        `https://github.com/appsolvecentral/mcp-launchpad/issues/new?title=${title}&body=${body}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
       if (status) {
-        status.textContent = 'Opening your email client with the formatted inquiry...';
+        status.textContent = 'Formatted details copied to clipboard & opened GitHub submission form.';
         status.hidden = false;
       }
     });

@@ -50,17 +50,10 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
       <p class="cat-tagline">{categoryMeta.tagline}</p>
     </header>
 
-    <section class="cat-overview card">
-      <h2>Category Overview &amp; Verification Standard</h2>
-      {categoryMeta.overview.map((para) => (
-        <p>{para}</p>
-      ))}
-    </section>
-
     <section class="cat-feed">
       <div class="section-header">
         <h2>Verified {categoryMeta.name} ({tools.length})</h2>
-        <a href="/tools/">Search All Categories →</a>
+        <a href="/tools/" style="white-space: nowrap;">Search All →</a>
       </div>
 
       {tools.length > 0 ? (
@@ -76,6 +69,13 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
           </p>
         </div>
       )}
+    </section>
+
+    <section class="cat-overview card">
+      <h2>Category Overview &amp; Verification Standard</h2>
+      {categoryMeta.overview.map((para) => (
+        <p>{para}</p>
+      ))}
     </section>
   </div>
 </BaseLayout>
@@ -94,9 +94,11 @@ const siteUrl = (Astro.site?.toString() || 'https://mcp-launchpad.appsolvecentra
     margin: 0;
     color: var(--text-secondary);
   }
+  .cat-feed {
+    margin-bottom: 2rem;
+  }
   .cat-overview {
     padding: 1.65rem 1.75rem;
-    margin-bottom: 2rem;
   }
   .cat-overview h2 {
     margin: 0 0 1rem;

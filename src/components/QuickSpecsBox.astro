@@ -7,13 +7,33 @@ interface Props {
 }
 
 const { tool } = Astro.props;
-const { data } = tool;
+const { data, id } = tool;
 const categoryMeta = CATEGORIES[data.category];
 const formattedDate = data.launch_date.toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'short',
   day: 'numeric',
 });
+
+const parts = data.install_cmd.trim().split(/\s+/);
+const isNpxOrUvx = parts[0] === 'npx' || parts[0] === 'uvx' || parts[0] === 'node';
+const mcpCmd = isNpxOrUvx ? parts[0] : 'npx';
+const mcpArgs = isNpxOrUvx ? parts.slice(1) : ['--yes', id, 'mcp'];
+
+const jsonSnippet = JSON.stringify(
+  {
+    mcpServers: {
+      [id]: {
+        command: mcpCmd,
+        args: mcpArgs,
+      },
+    },
+  },
+  null,
+  2
+);
+
+const tomlSnippet = `[mcp_servers.${id}]\ncommand = ${JSON.stringify(mcpCmd)}\nargs = ${JSON.stringify(mcpArgs)}`;
 ---
 
 <section class="quick-specs card" aria-label="Quick Specifications and Install">
@@ -44,20 +64,71 @@ const formattedDate = data.launch_date.toLocaleDateString('en-US', {
     </div>
   </div>
 
-  <div class="install-bar">
+  <div class="install-bar" data-config-tabs>
     <div class="install-header">
-      <span class="install-title">Verified Install / Launch Command</span>
+      <div class="config-tabs" role="tablist" aria-label="Configuration formats">
+        <button type="button" role="tab" class="cfg-tab active" aria-selected="true" data-tab="cli">
+          CLI Install
+        </button>
+        <button type="button" role="tab" class="cfg-tab" aria-selected="false" data-tab="json">
+          Antigravity / Cursor JSON
+        </button>
+        <button type="button" role="tab" class="cfg-tab" aria-selected="false" data-tab="toml">
+          Codex TOML
+        </button>
+      </div>
       <button
         type="button"
-        class="btn btn-sm copy-trigger"
+        class="btn btn-sm copy-trigger cfg-copy-btn"
         data-copy-text={data.install_cmd}
       >
         Copy Command
       </button>
     </div>
-    <pre class="install-pre"><code>{data.install_cmd}</code></pre>
+
+    <div class="cfg-panel" data-panel="cli">
+      <pre class="install-pre"><code>{data.install_cmd}</code></pre>
+    </div>
+    <div class="cfg-panel" data-panel="json" hidden>
+      <pre class="install-pre"><code>{jsonSnippet}</code></pre>
+    </div>
+    <div class="cfg-panel" data-panel="toml" hidden>
+      <pre class="install-pre"><code>{tomlSnippet}</code></pre>
+    </div>
   </div>
 </section>
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll('[data-config-tabs]').forEach((box) => {
+      const tabs = box.querySelectorAll('.cfg-tab');
+      const panels = box.querySelectorAll('.cfg-panel');
+      const copyBtn = box.querySelector('.cfg-copy-btn');
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.getAttribute('data-tab');
+          tabs.forEach((t) => {
+            t.classList.remove('active');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.add('active');
+          tab.setAttribute('aria-selected', 'true');
+
+          panels.forEach((p) => {
+            const match = p.getAttribute('data-panel') === target;
+            p.hidden = !match;
+            if (match && copyBtn) {
+              const code = p.querySelector('code')?.textContent || '';
+              copyBtn.setAttribute('data-copy-text', code);
+              copyBtn.textContent = target === 'cli' ? 'Copy Command' : 'Copy Config';
+            }
+          });
+        });
+      });
+    });
+  })();
+</script>
 
 <style>
   .quick-specs {
@@ -95,26 +166,44 @@ const formattedDate = data.launch_date.toLocaleDateString('en-US', {
   }
   .install-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    padding: 0.55rem 1rem;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
     background: var(--bg-subtle);
     border-bottom: 1px solid var(--border-hairline);
   }
-  .install-title {
+  .config-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .cfg-tab {
     font-family: var(--font-mono);
-    font-size: 0.76rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.32rem 0.65rem;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
     color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .cfg-tab:hover {
+    color: var(--text-primary);
+  }
+  .cfg-tab.active {
+    background: var(--bg-card);
+    color: var(--accent);
+    border-color: var(--border-hairline);
   }
   .install-pre {
     margin: 0;
     padding: 0.95rem 1rem;
     background: var(--bg-code);
     color: #10b981;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     overflow-x: auto;
   }
 </style>

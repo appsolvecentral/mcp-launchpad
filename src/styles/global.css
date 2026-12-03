@@ -101,6 +101,9 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  width: fit-content;
+  align-self: flex-start;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 700;
@@ -218,7 +221,7 @@ kbd {
 /* 2-Column Review Grid (70% / 30%) */
 .review-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
   margin-top: 2rem;
 }
@@ -230,6 +233,14 @@ kbd {
   }
 }
 
+.review-body,
+.cmp-body,
+.prose,
+.sticky-sidebar {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .sticky-sidebar {
   position: sticky;
   top: 5rem;
@@ -238,19 +249,27 @@ kbd {
   gap: 1.25rem;
 }
 
-.adsense-slot {
-  min-height: 250px;
+.lab-promo-card {
+  padding: 1.15rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  border: 1px dashed var(--border-strong);
+  gap: 0.6rem;
+  background: var(--bg-card);
+  border: 1px solid var(--accent-border);
   border-radius: var(--radius-md);
-  background: var(--bg-subtle);
-  color: var(--text-muted);
-  font-size: 0.78rem;
-  text-align: center;
+}
+
+.lab-promo-card h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.lab-promo-card p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
 }
 
 /* Markdown Article Typography */
@@ -470,6 +489,24 @@ blockquote.callout-warning .callout-title {
   color: #10b981;
 }
 
+.table-scroll-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-scroll-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+  font-size: 0.92rem;
+  display: table;
+}
+
 .prose table {
   width: 100%;
   border-collapse: collapse;
@@ -477,6 +514,12 @@ blockquote.callout-warning .callout-title {
   font-size: 0.92rem;
   display: block;
   overflow-x: auto;
+  max-width: 100%;
+}
+
+.table-scroll-wrap table {
+  margin: 0;
+  display: table;
 }
 
 .prose th,
@@ -497,7 +540,13 @@ blockquote.callout-warning .callout-title {
 }
 
 /* Article Figure & Screenshot Styling */
+figure.article-figure {
+  margin: 1.5rem 0;
+}
+
 article img {
+  max-width: 100%;
+  height: auto;
   border-radius: 10px;
   border: 1px solid var(--border);
   margin: 1.5rem auto 0.65rem;
@@ -506,19 +555,25 @@ article img {
   box-shadow: var(--shadow-elevated);
 }
 
+figure.article-figure img {
+  margin: 0 auto;
+}
+
 article img + em,
-article p:has(> img) + p > em {
+article p:has(> img) + p > em,
+figure.article-figure figcaption,
+article figure figcaption {
   display: block;
   text-align: center;
   font-style: italic;
   font-size: 0.84rem;
   color: var(--text-muted);
+  margin-top: 0.55rem;
   margin-bottom: 1.4rem;
 }
 
-article figure figcaption {
-  text-align: center;
-  font-style: italic;
+figure.article-figure figcaption {
+  margin-bottom: 0;
 }
 
 /* E-E-A-T Trust Byline */

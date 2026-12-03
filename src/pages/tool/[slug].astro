@@ -19,10 +19,13 @@ const hasInlineScreenshots = body.includes('/screenshots/');
 const categoryMeta = CATEGORIES[data.category];
 
 const allTools = await getCollection('tools');
-const similarTools = allTools
+const sameCategoryTools = allTools
   .filter((t) => t.id !== id && t.data.category === data.category)
-  .sort((a, b) => b.data.verdict_score - a.data.verdict_score)
-  .slice(0, 4);
+  .sort((a, b) => b.data.verdict_score - a.data.verdict_score);
+const otherVerifiedTools = allTools
+  .filter((t) => t.id !== id && t.data.category !== data.category)
+  .sort((a, b) => b.data.verdict_score - a.data.verdict_score);
+const similarTools = [...sameCategoryTools, ...otherVerifiedTools].slice(0, 4);
 
 const allComparisons = await getCollection('compare');
 const matchingComparisons = allComparisons.filter(
@@ -223,9 +226,13 @@ if (data.faqs.length > 0) {
           </div>
         )}
 
-        <div class="adsense-slot" aria-label="Advertisement">
-          <span>AdSense / Sponsor Slot</span>
-          <small>Reserved 250px min-height for zero CLS</small>
+        <div class="lab-promo-card">
+          <h3>Submit a Tool for Review</h3>
+          <p>
+            Built an open-source MCP server or CLI agent? Our lab tests every submission live on Windows 11 &amp; Kaggle T4 GPUs.
+          </p>
+          <a href="/contact/" class="btn btn-primary btn-sm">Submit Tool →</a>
+          <a href="/editorial-policy/" class="btn btn-sm">View Scoring Rubric</a>
         </div>
       </aside>
     </div>

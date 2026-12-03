@@ -21,6 +21,7 @@ const initials = data.tool_name
 <article
   class="launch-row card"
   data-category={data.category}
+  data-clients={data.supported_clients.join(',').toLowerCase()}
   data-score={data.verdict_score}
   data-date={data.launch_date.toISOString()}
 >

@@ -50,6 +50,7 @@ if (data.faqs.length > 0) {
   title={data.title}
   description={data.description}
   canonicalPath={`/compare/${id}/`}
+  ogImage={toolB?.data.screenshots[2] ?? toolA?.data.screenshots[2] ?? '/og-default.png'}
   jsonLd={jsonLd}
 >
   <div class="container">
@@ -122,9 +123,13 @@ if (data.faqs.length > 0) {
           </ul>
         </div>
 
-        <div class="adsense-slot" aria-label="Advertisement">
-          <span>AdSense / Sponsor Slot</span>
-          <small>Reserved 250px min-height for zero CLS</small>
+        <div class="lab-promo-card">
+          <h3>Independent Lab Testing</h3>
+          <p>
+            Zero paid rankings. Every benchmark claim is reproduced live on Windows 11 or Kaggle T4 x2 hardware.
+          </p>
+          <a href="/editorial-policy/" class="btn btn-primary btn-sm">Editorial Policy →</a>
+          <a href="/contact/" class="btn btn-sm">Suggest a Comparison</a>
         </div>
       </aside>
     </div>
